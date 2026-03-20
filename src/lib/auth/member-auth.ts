@@ -42,6 +42,46 @@ export type PendingMember = {
   createdAt: string;
 };
 
+export type AdminManagedMember = {
+  id: string;
+  email: string;
+  fullName: string | null;
+  role: "member" | "admin";
+  approvalStatus: "pending" | "approved" | "rejected";
+  createdAt: string;
+  updatedAt: string;
+  approvedAt: string | null;
+};
+
+export type MemberAdminAction = {
+  id: number;
+  memberId: string;
+  actionType: "approval_status" | "role";
+  previousValue: string | null;
+  newValue: string | null;
+  createdAt: string;
+  targetEmail: string | null;
+  targetFullName: string | null;
+  actorEmail: string | null;
+  actorFullName: string | null;
+};
+
+export type MemberNameChangeHistory = {
+  id: number;
+  memberId: string;
+  previousFullName: string | null;
+  newFullName: string | null;
+  changeSource: "self_service" | "admin_update" | "system";
+  changedAt: string;
+  targetEmail: string | null;
+  targetFullName: string | null;
+  actorEmail: string | null;
+  actorFullName: string | null;
+};
+
+export type SetMemberApprovalStatusResult = "updated" | "member_not_found" | "no_change";
+export type SetMemberRoleResult = "updated" | "member_not_found" | "no_change";
+
 type SignupInput = {
   email: string;
   fullName: string | null;
@@ -198,6 +238,43 @@ type PendingMemberRow = {
   created_at: string;
 };
 
+type AdminManagedMemberRow = {
+  id: string;
+  email: string;
+  full_name: string | null;
+  role: string;
+  approval_status: string;
+  created_at: string;
+  updated_at: string;
+  approved_at: string | null;
+};
+
+type MemberAdminActionRow = {
+  id: number | string;
+  member_id: string;
+  action_type: string;
+  previous_value: string | null;
+  new_value: string | null;
+  created_at: string;
+  target_email: string | null;
+  target_full_name: string | null;
+  actor_email: string | null;
+  actor_full_name: string | null;
+};
+
+type MemberNameChangeRow = {
+  id: number | string;
+  member_id: string;
+  previous_full_name: string | null;
+  new_full_name: string | null;
+  change_source: string;
+  changed_at: string;
+  target_email: string | null;
+  target_full_name: string | null;
+  actor_email: string | null;
+  actor_full_name: string | null;
+};
+
 type MemberProfileRow = {
   id: string;
   email: string;
@@ -250,28 +327,277 @@ export async function listPendingMembers(limit = 100) {
   }));
 }
 
-export async function setMemberApprovalStatus(input: {
-  memberId: string;
-  approvalStatus: "approved" | "rejected";
-  approvedBy: string;
-}) {
+export async function getMemberProfileById(memberId: string) {
   const sql = getSqlClient();
   if (!sql) {
     throw new Error("DATABASE_UNAVAILABLE");
   }
 
-  const updated = await sql`
+  const rows = await sql<MemberProfileRow[]>`
+    select id, email, full_name, role, approval_status
+    from members
+    where id = ${memberId}
+    limit 1
+  `;
+
+  const row = rows[0];
+  if (!row) {
+    return null;
+  }
+
+  return mapMemberProfileRow(row);
+}
+
+export async function listMembersForAdmin(limit = 300) {
+  const sql = getSqlClient();
+  if (!sql) {
+    return null;
+  }
+
+  const rows = await sql<AdminManagedMemberRow[]>`
+    select
+      id,
+      email,
+      full_name,
+      role,
+      approval_status,
+      created_at,
+      updated_at,
+      approved_at
+    from members
+    order by created_at desc
+    limit ${Math.max(1, Math.min(limit, 500))}
+  `;
+
+  return rows
+    .map((row) => {
+      if (!isMemberRole(row.role) || !isApprovalStatus(row.approval_status)) {
+        return null;
+      }
+
+      return {
+        id: row.id,
+        email: row.email,
+        fullName: row.full_name,
+        role: row.role,
+        approvalStatus: row.approval_status,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+        approvedAt: row.approved_at,
+      } satisfies AdminManagedMember;
+    })
+    .filter((row): row is AdminManagedMember => row !== null);
+}
+
+export async function listRecentMemberAdminActions(limit = 120) {
+  const sql = getSqlClient();
+  if (!sql) {
+    return null;
+  }
+
+  const rows = await sql<MemberAdminActionRow[]>`
+    select
+      member_admin_actions.id,
+      member_admin_actions.member_id,
+      member_admin_actions.action_type,
+      member_admin_actions.previous_value,
+      member_admin_actions.new_value,
+      member_admin_actions.created_at,
+      target_member.email as target_email,
+      target_member.full_name as target_full_name,
+      actor_member.email as actor_email,
+      actor_member.full_name as actor_full_name
+    from member_admin_actions
+    left join members as target_member on target_member.id = member_admin_actions.member_id
+    left join members as actor_member on actor_member.id = member_admin_actions.changed_by
+    order by member_admin_actions.created_at desc
+    limit ${Math.max(1, Math.min(limit, 300))}
+  `;
+
+  return rows
+    .map((row) => {
+      if (row.action_type !== "approval_status" && row.action_type !== "role") {
+        return null;
+      }
+
+      return {
+        id: Number.parseInt(String(row.id), 10),
+        memberId: row.member_id,
+        actionType: row.action_type,
+        previousValue: row.previous_value,
+        newValue: row.new_value,
+        createdAt: row.created_at,
+        targetEmail: row.target_email,
+        targetFullName: row.target_full_name,
+        actorEmail: row.actor_email,
+        actorFullName: row.actor_full_name,
+      } satisfies MemberAdminAction;
+    })
+    .filter((row): row is MemberAdminAction => row !== null && Number.isFinite(row.id));
+}
+
+export async function listRecentMemberNameChanges(limit = 120) {
+  const sql = getSqlClient();
+  if (!sql) {
+    return null;
+  }
+
+  const rows = await sql<MemberNameChangeRow[]>`
+    select
+      member_name_changes.id,
+      member_name_changes.member_id,
+      member_name_changes.previous_full_name,
+      member_name_changes.new_full_name,
+      member_name_changes.change_source,
+      member_name_changes.changed_at,
+      target_member.email as target_email,
+      target_member.full_name as target_full_name,
+      actor_member.email as actor_email,
+      actor_member.full_name as actor_full_name
+    from member_name_changes
+    left join members as target_member on target_member.id = member_name_changes.member_id
+    left join members as actor_member on actor_member.id = member_name_changes.changed_by
+    order by member_name_changes.changed_at desc
+    limit ${Math.max(1, Math.min(limit, 300))}
+  `;
+
+  return rows
+    .map((row) => {
+      if (
+        row.change_source !== "self_service" &&
+        row.change_source !== "admin_update" &&
+        row.change_source !== "system"
+      ) {
+        return null;
+      }
+
+      return {
+        id: Number.parseInt(String(row.id), 10),
+        memberId: row.member_id,
+        previousFullName: row.previous_full_name,
+        newFullName: row.new_full_name,
+        changeSource: row.change_source,
+        changedAt: row.changed_at,
+        targetEmail: row.target_email,
+        targetFullName: row.target_full_name,
+        actorEmail: row.actor_email,
+        actorFullName: row.actor_full_name,
+      } satisfies MemberNameChangeHistory;
+    })
+    .filter((row): row is MemberNameChangeHistory => row !== null && Number.isFinite(row.id));
+}
+
+export async function setMemberApprovalStatus(input: {
+  memberId: string;
+  approvalStatus: "approved" | "rejected";
+  approvedBy: string;
+}): Promise<SetMemberApprovalStatusResult> {
+  const sql = getSqlClient();
+  if (!sql) {
+    throw new Error("DATABASE_UNAVAILABLE");
+  }
+
+  const existingRows = await sql<{ approval_status: string }[]>`
+    select approval_status
+    from members
+    where id = ${input.memberId}
+    limit 1
+  `;
+
+  const existing = existingRows[0];
+  if (!existing || !isApprovalStatus(existing.approval_status)) {
+    return "member_not_found";
+  }
+
+  if (existing.approval_status === input.approvalStatus) {
+    return "no_change";
+  }
+
+  await sql`
     update members
     set
       approval_status = ${input.approvalStatus},
       approved_by = ${input.approvedBy},
-      approved_at = now(),
+      approved_at = case
+        when ${input.approvalStatus} = 'approved' then now()
+        else approved_at
+      end,
       updated_at = now()
     where id = ${input.memberId}
-    returning id
   `;
 
-  return updated.length > 0;
+  await sql`
+    insert into member_admin_actions (
+      member_id,
+      changed_by,
+      action_type,
+      previous_value,
+      new_value
+    )
+    values (
+      ${input.memberId},
+      ${input.approvedBy},
+      'approval_status',
+      ${existing.approval_status},
+      ${input.approvalStatus}
+    )
+  `;
+
+  return "updated";
+}
+
+export async function setMemberRole(input: {
+  memberId: string;
+  role: "member" | "admin";
+  changedBy: string;
+}): Promise<SetMemberRoleResult> {
+  const sql = getSqlClient();
+  if (!sql) {
+    throw new Error("DATABASE_UNAVAILABLE");
+  }
+
+  const existingRows = await sql<{ role: string }[]>`
+    select role
+    from members
+    where id = ${input.memberId}
+    limit 1
+  `;
+
+  const existing = existingRows[0];
+  if (!existing || !isMemberRole(existing.role)) {
+    return "member_not_found";
+  }
+
+  if (existing.role === input.role) {
+    return "no_change";
+  }
+
+  await sql`
+    update members
+    set
+      role = ${input.role},
+      updated_at = now()
+    where id = ${input.memberId}
+  `;
+
+  await sql`
+    insert into member_admin_actions (
+      member_id,
+      changed_by,
+      action_type,
+      previous_value,
+      new_value
+    )
+    values (
+      ${input.memberId},
+      ${input.changedBy},
+      'role',
+      ${existing.role},
+      ${input.role}
+    )
+  `;
+
+  return "updated";
 }
 
 export async function updateMemberProfile(input: {

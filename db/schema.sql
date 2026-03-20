@@ -38,6 +38,22 @@ create table if not exists member_name_changes (
 create index if not exists idx_member_name_changes_member_id_changed_at
   on member_name_changes(member_id, changed_at desc);
 
+create table if not exists member_admin_actions (
+  id bigserial primary key,
+  member_id uuid not null references members(id) on delete cascade,
+  changed_by uuid references members(id) on delete set null,
+  action_type text not null check (action_type in ('approval_status', 'role')),
+  previous_value text,
+  new_value text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_member_admin_actions_member_id_created_at
+  on member_admin_actions(member_id, created_at desc);
+
+create index if not exists idx_member_admin_actions_created_at
+  on member_admin_actions(created_at desc);
+
 create table if not exists news_items (
   id bigserial primary key,
   title text not null,

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { FocusEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 
 type LinkNavItem = {
@@ -32,8 +33,10 @@ type SiteHeaderNavProps = {
 
 export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps) {
   const navRef = useRef<HTMLElement | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
   const [openGroupLabel, setOpenGroupLabel] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isHoverCapablePointer, setIsHoverCapablePointer] = useState(false);
 
   useEffect(() => {
     function handlePointerDown(event: PointerEvent) {
@@ -63,7 +66,34 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
     };
   }, []);
 
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const sync = () => setIsHoverCapablePointer(mediaQuery.matches);
+    sync();
+
+    mediaQuery.addEventListener("change", sync);
+    return () => {
+      mediaQuery.removeEventListener("change", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
+
+  function clearScheduledClose() {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }
+
   function closeMenus() {
+    clearScheduledClose();
     setOpenGroupLabel(null);
     setIsMobileMenuOpen(false);
   }
@@ -76,6 +106,52 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
 
       return !current;
     });
+  }
+
+  function handleGroupMouseEnter(label: string) {
+    if (!isHoverCapablePointer) {
+      return;
+    }
+
+    clearScheduledClose();
+    setOpenGroupLabel(label);
+  }
+
+  function handleGroupMouseLeave(label: string) {
+    if (!isHoverCapablePointer) {
+      return;
+    }
+
+    clearScheduledClose();
+    closeTimerRef.current = window.setTimeout(() => {
+      setOpenGroupLabel((current) => (current === label ? null : current));
+      closeTimerRef.current = null;
+    }, 140);
+  }
+
+  function handleGroupFocus(label: string) {
+    clearScheduledClose();
+    setOpenGroupLabel(label);
+  }
+
+  function handleGroupBlur(label: string, event: FocusEvent<HTMLDivElement>) {
+    const nextTarget = event.relatedTarget;
+    if (nextTarget instanceof Node && event.currentTarget.contains(nextTarget)) {
+      return;
+    }
+
+    clearScheduledClose();
+    setOpenGroupLabel((current) => (current === label ? null : current));
+  }
+
+  function handleGroupTriggerClick(label: string) {
+    clearScheduledClose();
+    if (isHoverCapablePointer) {
+      setOpenGroupLabel(label);
+      return;
+    }
+
+    setOpenGroupLabel((current) => (current === label ? null : label));
   }
 
   return (
@@ -105,16 +181,16 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
             <div
               className={`nav-group${openGroupLabel === item.label ? " is-open" : ""}`}
               key={item.label}
+              onBlur={(event) => handleGroupBlur(item.label, event)}
+              onFocus={() => handleGroupFocus(item.label)}
+              onMouseEnter={() => handleGroupMouseEnter(item.label)}
+              onMouseLeave={() => handleGroupMouseLeave(item.label)}
             >
               <button
                 type="button"
                 className="nav-group-trigger"
                 aria-expanded={openGroupLabel === item.label}
-                onClick={() =>
-                  setOpenGroupLabel((current) =>
-                    current === item.label ? null : item.label,
-                  )
-                }
+                onClick={() => handleGroupTriggerClick(item.label)}
               >
                 {item.label}
               </button>
@@ -138,16 +214,16 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
         {accountMenu ? (
           <div
             className={`nav-group nav-account${openGroupLabel === accountMenu.label ? " is-open" : ""}`}
+            onBlur={(event) => handleGroupBlur(accountMenu.label, event)}
+            onFocus={() => handleGroupFocus(accountMenu.label)}
+            onMouseEnter={() => handleGroupMouseEnter(accountMenu.label)}
+            onMouseLeave={() => handleGroupMouseLeave(accountMenu.label)}
           >
             <button
               type="button"
               className="button secondary nav-group-trigger nav-account-trigger"
               aria-expanded={openGroupLabel === accountMenu.label}
-              onClick={() =>
-                setOpenGroupLabel((current) =>
-                  current === accountMenu.label ? null : accountMenu.label,
-                )
-              }
+              onClick={() => handleGroupTriggerClick(accountMenu.label)}
             >
               {accountMenu.label}
             </button>

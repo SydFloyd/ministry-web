@@ -74,6 +74,7 @@ Minimum local setup:
 - set `AUTH_SESSION_SECRET` with at least 32 characters
 - optional: set `KJV_API_BASE_URL` (defaults to `https://bible-api.com`)
 - optional: set `INITIAL_ADMIN_EMAIL` for first admin bootstrap
+- optional: set `PROTECTED_ADMIN_EMAIL` to prevent demotion of a protected admin account
 
 ## Database Schema
 
@@ -97,7 +98,8 @@ The schema includes base tables for:
 2. Set `DATABASE_URL` and optional `DATABASE_SSL`.
 3. Set `AUTH_SESSION_SECRET` (32+ chars).
 4. Optionally set `INITIAL_ADMIN_EMAIL` for initial admin bootstrap.
-5. Deploy.
+5. Optionally set `PROTECTED_ADMIN_EMAIL` to lock one admin account from demotion.
+6. Deploy.
 
 ## Handoff and Governance
 

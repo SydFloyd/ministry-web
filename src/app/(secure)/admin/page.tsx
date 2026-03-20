@@ -4,7 +4,6 @@ import { ScriptureParagraphs } from "@/components/scripture-paragraphs";
 import { SiteHeader } from "@/components/site-header";
 import { getAdminDeleteHref, getAdminEditHref } from "@/lib/admin-content";
 import { requireAdminSession } from "@/lib/auth/guards";
-import { listPendingMembers } from "@/lib/auth/member-auth";
 import { listOpenContactMessagesForAdmin } from "@/lib/contact-messages";
 import { listRecentEventsForAdmin } from "@/lib/ministry-events";
 import { listPublishedNews } from "@/lib/news";
@@ -23,6 +22,14 @@ type AdminPageProps = {
 
 const adminErrorMessages: Record<string, string> = {
   invalid_approval_status: "Requested approval status was invalid.",
+  member_access_invalid_action: "Requested member access action was invalid.",
+  member_access_self_suspend_disallowed: "You cannot suspend your own account.",
+  member_access_update_failed: "Could not update member access. Please retry.",
+  member_role_invalid_role: "Requested member role was invalid.",
+  member_role_self_demote_disallowed: "You cannot demote your own admin role.",
+  member_role_update_failed: "Could not update member role. Please retry.",
+  protected_admin_demotion_disallowed:
+    "This protected admin account cannot be demoted from admin role.",
   database_unavailable: "Database is unavailable. Check DATABASE_URL.",
   approval_update_failed: "Could not update approval status. Please retry.",
   news_missing_fields: "News title and body are required.",
@@ -40,7 +47,15 @@ const adminErrorMessages: Record<string, string> = {
 
 const adminNoticeMessages: Record<string, string> = {
   approval_updated: "Member approval status updated.",
+  approval_no_change: "Member approval status was already set to that value.",
   member_not_found: "That member record no longer exists.",
+  member_suspended: "Member access suspended.",
+  member_already_suspended: "Member is already suspended.",
+  member_reactivated: "Member access reactivated.",
+  member_already_reactivated: "Member is already active.",
+  member_promoted: "Member promoted to admin.",
+  member_demoted: "Admin demoted to member.",
+  member_role_no_change: "Member role was already set to that value.",
   bootstrap_admin_created: "Admin account was created with immediate access.",
   news_created: "News item saved successfully.",
   prayer_reviewed: "Prayer request marked as reviewed.",
@@ -111,9 +126,8 @@ function formatDate(value: string) {
 export default async function AdminPage({ searchParams }: AdminPageProps) {
   await requireAdminSession();
   const params = await searchParams;
-  const [pendingMembers, publishedNews, pendingPrayerRequests, openContactMessages, recentEvents] =
+  const [publishedNews, pendingPrayerRequests, openContactMessages, recentEvents] =
     await Promise.all([
-      listPendingMembers(100),
       listPublishedNews(12),
       listPendingPrayerRequestsForAdmin(150),
       listOpenContactMessagesForAdmin(120),
@@ -172,37 +186,15 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         </section>
 
         <section className="panel">
-          <h2>Pending Membership Approvals</h2>
-          {pendingMembers === null ? (
-            <p className="muted">
-              Database is not configured. Set `DATABASE_URL` to manage approvals.
-            </p>
-          ) : pendingMembers.length === 0 ? (
-            <p className="muted">No pending signup requests.</p>
-          ) : (
-            <ul className="inline-list">
-              {pendingMembers.map((member) => (
-                <li key={member.id}>
-                  <strong>{member.fullName ?? "Unnamed Member"}</strong> ({member.email})
-                  <div className="muted">Requested: {formatDate(member.createdAt)}</div>
-                  <div className="action-row">
-                    <form action={`/api/admin/members/${member.id}/approval`} method="post">
-                      <input type="hidden" name="status" value="approved" />
-                      <button className="button primary" type="submit">
-                        Approve
-                      </button>
-                    </form>
-                    <form action={`/api/admin/members/${member.id}/approval`} method="post">
-                      <input type="hidden" name="status" value="rejected" />
-                      <button className="button secondary" type="submit">
-                        Reject
-                      </button>
-                    </form>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+          <h2>Member Management</h2>
+          <p className="muted">
+            Open the dedicated workspace for approvals, role changes, access controls, and history.
+          </p>
+          <div className="action-row">
+            <Link className="button secondary" href="/admin/members">
+              Open Member Management
+            </Link>
+          </div>
         </section>
 
         <section className="panel">
@@ -372,6 +364,19 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               ))}
             </ul>
           )}
+        </section>
+
+        <section className="panel">
+          <h2>Audit And Safety</h2>
+          <p className="muted">
+            Review name-change history and role/access audit trails with clear actor and timestamp
+            visibility.
+          </p>
+          <div className="action-row">
+            <Link className="button secondary" href="/admin/audit">
+              Open Audit And Safety
+            </Link>
+          </div>
         </section>
       </main>
     </div>
