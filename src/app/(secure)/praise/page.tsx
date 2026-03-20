@@ -58,75 +58,76 @@ export default async function PraisePage({ searchParams }: PraisePageProps) {
           <section className="panel auth-alert notice">{noticeMessage}</section>
         ) : null}
 
-        <section className="panel">
+        <section>
           <h1>Praise Reports</h1>
           <p className="muted">
             Celebrate answered prayers and mark your participation in praise with the ministry.
           </p>
         </section>
 
-        <section className="panel">
-          <h2>Praise Feed</h2>
-          {posts === null ? (
+        {posts === null ? (
+          <section className="panel">
             <p className="muted">
               Database not configured yet. Set `DATABASE_URL` to view praise posts.
             </p>
-          ) : posts.length === 0 ? (
+          </section>
+        ) : null}
+
+        {posts !== null && posts.length === 0 ? (
+          <section className="panel">
             <p className="muted">No praise reports have been published yet.</p>
-          ) : (
-            <ul className="inline-list">
-              {posts.map((post) => (
-                <li className="post-card" key={post.id}>
-                  <div className="post-head-row">
-                    <h3>{post.title}</h3>
-                    {isAdmin ? (
-                      <div className="post-admin-actions">
-                        <Link
-                          className="button secondary compact"
-                          href={getAdminEditHref({
-                            contentType: "praise",
-                            itemId: post.id,
-                            returnTo: "/praise",
-                          })}
-                        >
-                          Edit
-                        </Link>
-                        <Link
-                          className="button danger compact"
-                          href={getAdminDeleteHref({
-                            contentType: "praise",
-                            itemId: post.id,
-                            returnTo: "/praise",
-                          })}
-                        >
-                          Delete
-                        </Link>
-                      </div>
-                    ) : null}
-                  </div>
+          </section>
+        ) : null}
 
-                  <ScriptureParagraphs
-                    text={post.body}
-                    className="text-block"
-                    paragraphClassName="text-block-paragraph"
-                  />
+        {posts?.map((post) => (
+          <section className="panel post-card" key={post.id}>
+            <div className="post-head-row">
+              <h3>{post.title}</h3>
+              {isAdmin ? (
+                <div className="post-admin-actions">
+                  <Link
+                    className="button secondary compact"
+                    href={getAdminEditHref({
+                      contentType: "praise",
+                      itemId: post.id,
+                      returnTo: "/praise",
+                    })}
+                  >
+                    Edit
+                  </Link>
+                  <Link
+                    className="button danger compact"
+                    href={getAdminDeleteHref({
+                      contentType: "praise",
+                      itemId: post.id,
+                      returnTo: "/praise",
+                    })}
+                  >
+                    Delete
+                  </Link>
+                </div>
+              ) : null}
+            </div>
 
-                  <div className="muted">
-                    Posted by {post.authorName} on {formatDate(post.publishedAt)}
-                  </div>
+            <ScriptureParagraphs
+              text={post.body}
+              className="text-block"
+              paragraphClassName="text-block-paragraph"
+            />
 
-                  <div className="post-footer">
-                    <PraiseReactionToggle
-                      initialHasReacted={post.hasReacted}
-                      initialReactionCount={post.reactionCount}
-                      postId={post.id}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+            <div className="muted">
+              Posted by {post.authorName} on {formatDate(post.publishedAt)}
+            </div>
+
+            <div className="post-footer">
+              <PraiseReactionToggle
+                initialHasReacted={post.hasReacted}
+                initialReactionCount={post.reactionCount}
+                postId={post.id}
+              />
+            </div>
+          </section>
+        ))}
       </main>
     </div>
   );

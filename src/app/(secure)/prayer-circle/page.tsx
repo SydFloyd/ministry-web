@@ -57,75 +57,76 @@ export default async function PrayerCirclePage({ searchParams }: PrayerCirclePag
           <section className="panel auth-alert notice">{noticeMessage}</section>
         ) : null}
 
-        <section className="panel">
+        <section>
           <h1>Prayer Circle</h1>
           <p className="muted">
             Leadership can post active prayer requests, and members can mark when they have prayed.
           </p>
         </section>
 
-        <section className="panel">
-          <h2>Prayer Feed</h2>
-          {posts === null ? (
+        {posts === null ? (
+          <section className="panel">
             <p className="muted">
               Database not configured yet. Set `DATABASE_URL` to view prayer focus posts.
             </p>
-          ) : posts.length === 0 ? (
+          </section>
+        ) : null}
+
+        {posts !== null && posts.length === 0 ? (
+          <section className="panel">
             <p className="muted">No prayer focus posts have been published yet.</p>
-          ) : (
-            <ul className="inline-list">
-              {posts.map((post) => (
-                <li className="post-card" key={post.id}>
-                  <div className="post-head-row">
-                    <h3>{post.title}</h3>
-                    {isAdmin ? (
-                      <div className="post-admin-actions">
-                        <Link
-                          className="button secondary compact"
-                          href={getAdminEditHref({
-                            contentType: "prayer-circle",
-                            itemId: post.id,
-                            returnTo: "/prayer-circle",
-                          })}
-                        >
-                          Edit
-                        </Link>
-                        <Link
-                          className="button danger compact"
-                          href={getAdminDeleteHref({
-                            contentType: "prayer-circle",
-                            itemId: post.id,
-                            returnTo: "/prayer-circle",
-                          })}
-                        >
-                          Delete
-                        </Link>
-                      </div>
-                    ) : null}
-                  </div>
+          </section>
+        ) : null}
 
-                  <ScriptureParagraphs
-                    text={post.body}
-                    className="text-block"
-                    paragraphClassName="text-block-paragraph"
-                  />
+        {posts?.map((post) => (
+          <section className="panel post-card" key={post.id}>
+            <div className="post-head-row">
+              <h3>{post.title}</h3>
+              {isAdmin ? (
+                <div className="post-admin-actions">
+                  <Link
+                    className="button secondary compact"
+                    href={getAdminEditHref({
+                      contentType: "prayer-circle",
+                      itemId: post.id,
+                      returnTo: "/prayer-circle",
+                    })}
+                  >
+                    Edit
+                  </Link>
+                  <Link
+                    className="button danger compact"
+                    href={getAdminDeleteHref({
+                      contentType: "prayer-circle",
+                      itemId: post.id,
+                      returnTo: "/prayer-circle",
+                    })}
+                  >
+                    Delete
+                  </Link>
+                </div>
+              ) : null}
+            </div>
 
-                  <div className="muted">
-                    Posted by {post.authorName} on {formatDate(post.publishedAt)}
-                  </div>
+            <ScriptureParagraphs
+              text={post.body}
+              className="text-block"
+              paragraphClassName="text-block-paragraph"
+            />
 
-                  <div className="post-footer">
-                    <PrayerCircleReactionToggle
-                      initialHasReacted={post.hasReacted}
-                      initialReactionCount={post.reactionCount}
-                      postId={post.id}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+            <div className="muted">
+              Posted by {post.authorName} on {formatDate(post.publishedAt)}
+            </div>
+
+            <div className="post-footer">
+              <PrayerCircleReactionToggle
+                initialHasReacted={post.hasReacted}
+                initialReactionCount={post.reactionCount}
+                postId={post.id}
+              />
+            </div>
+          </section>
+        ))}
       </main>
     </div>
   );
