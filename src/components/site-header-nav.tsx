@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { FocusEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 
@@ -37,6 +38,15 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
   const [openGroupLabel, setOpenGroupLabel] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isHoverCapablePointer, setIsHoverCapablePointer] = useState(false);
+  const pathname = usePathname() ?? "/";
+
+  function isHrefActive(href: string) {
+    if (href === "/") {
+      return pathname === "/";
+    }
+
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
 
   useEffect(() => {
     function handlePointerDown(event: PointerEvent) {
@@ -172,14 +182,28 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
       </button>
 
       <div className={`nav-items${isMobileMenuOpen ? " is-open" : ""}`}>
-        {navItems.map((item) =>
-          item.type === "link" ? (
-            <Link key={item.href} className="nav-link" href={item.href} onClick={closeMenus}>
-              {item.label}
-            </Link>
-          ) : (
+        {navItems.map((item) => {
+          if (item.type === "link") {
+            const isActive = isHrefActive(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                className={`nav-link${isActive ? " is-active" : ""}`}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                onClick={closeMenus}
+              >
+                {item.label}
+              </Link>
+            );
+          }
+
+          const isGroupActive = item.items.some((groupLink) => isHrefActive(groupLink.href));
+
+          return (
             <div
-              className={`nav-group${openGroupLabel === item.label ? " is-open" : ""}`}
+              className={`nav-group${openGroupLabel === item.label ? " is-open" : ""}${isGroupActive ? " is-current" : ""}`}
               key={item.label}
               onBlur={(event) => handleGroupBlur(item.label, event)}
               onFocus={() => handleGroupFocus(item.label)}
@@ -188,7 +212,7 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
             >
               <button
                 type="button"
-                className="nav-group-trigger"
+                className={`nav-group-trigger${isGroupActive ? " is-active" : ""}`}
                 aria-expanded={openGroupLabel === item.label}
                 onClick={() => handleGroupTriggerClick(item.label)}
               >
@@ -196,24 +220,29 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
               </button>
               {openGroupLabel === item.label ? (
                 <div className="nav-group-menu">
-                  {item.items.map((link) => (
-                    <Link
-                      key={link.href}
-                      className="nav-group-link"
-                      href={link.href}
-                      onClick={closeMenus}
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
+                  {item.items.map((link) => {
+                    const isGroupLinkActive = isHrefActive(link.href);
+
+                    return (
+                      <Link
+                        key={link.href}
+                        className={`nav-group-link${isGroupLinkActive ? " is-active" : ""}`}
+                        href={link.href}
+                        aria-current={isGroupLinkActive ? "page" : undefined}
+                        onClick={closeMenus}
+                      >
+                        {link.label}
+                      </Link>
+                    );
+                  })}
                 </div>
               ) : null}
             </div>
-          ),
-        )}
+          );
+        })}
         {accountMenu ? (
           <div
-            className={`nav-group nav-account${openGroupLabel === accountMenu.label ? " is-open" : ""}`}
+            className={`nav-group nav-account${openGroupLabel === accountMenu.label ? " is-open" : ""}${isHrefActive(accountMenu.settingsHref) ? " is-current" : ""}`}
             onBlur={(event) => handleGroupBlur(accountMenu.label, event)}
             onFocus={() => handleGroupFocus(accountMenu.label)}
             onMouseEnter={() => handleGroupMouseEnter(accountMenu.label)}
@@ -221,7 +250,7 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
           >
             <button
               type="button"
-              className="button secondary nav-group-trigger nav-account-trigger"
+              className={`button secondary nav-group-trigger nav-account-trigger${isHrefActive(accountMenu.settingsHref) ? " is-active" : ""}`}
               aria-expanded={openGroupLabel === accountMenu.label}
               onClick={() => handleGroupTriggerClick(accountMenu.label)}
             >
@@ -230,8 +259,9 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
             {openGroupLabel === accountMenu.label ? (
               <div className="nav-group-menu">
                 <Link
-                  className="nav-group-link"
+                  className={`nav-group-link${isHrefActive(accountMenu.settingsHref) ? " is-active" : ""}`}
                   href={accountMenu.settingsHref}
+                  aria-current={isHrefActive(accountMenu.settingsHref) ? "page" : undefined}
                   onClick={closeMenus}
                 >
                   Account Settings
@@ -243,7 +273,7 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
             ) : null}
           </div>
         ) : cta ? (
-          <Link className="button secondary" href={cta.href} onClick={closeMenus}>
+          <Link className="button secondary nav-cta" href={cta.href} onClick={closeMenus}>
             {cta.label}
           </Link>
         ) : null}
