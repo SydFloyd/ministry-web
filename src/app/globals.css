@@ -85,8 +85,8 @@ a {
 }
 
 .brand-logo {
-  border-radius: 999px;
-  object-fit: cover;
+  border-radius: 0;
+  object-fit: contain;
 }
 
 .brand-text {
