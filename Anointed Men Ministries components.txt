@@ -1,0 +1,22 @@
+Anointed Men Ministries
+
+Logo: Aarons head anointed with oil with shofar.  face obscured
+
+Website Components
+ - Prayer requests w/anonymous
+ - Bible trivia
+  - Weekly posts
+	- 5 questions
+	- how many answered
+	- how many got it right
+ - Encouragement wall
+   - Admin makes post, anyone comments
+   - Poll
+ - Calendar
+ - Contact form
+ - Birthdays & Anniversaries
+ - Upcoming events
+   - podcasts
+   - in-person fellowship
+   - BBQ meet & greet
+   - fishing trip & camping trip
