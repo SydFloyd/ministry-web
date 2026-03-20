@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ScriptureParagraphs } from "@/components/scripture-paragraphs";
 import { SiteHeader } from "@/components/site-header";
-import { getAdminDeleteHref, getAdminEditHref } from "@/lib/admin-content";
 import { requireApprovedSession } from "@/lib/auth/guards";
-import { listPrayerRequestsForMembers } from "@/lib/prayer-requests";
 
 export const metadata: Metadata = {
   title: "Prayer Requests",
@@ -27,21 +23,12 @@ const prayerErrorMessages: Record<string, string> = {
 };
 
 const prayerNoticeMessages: Record<string, string> = {
-  prayer_submitted: "Prayer request submitted successfully.",
+  prayer_submitted: "Prayer request submitted successfully. Leadership has been notified privately.",
 };
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
 
 export default async function PrayerRequestsPage({ searchParams }: PrayerRequestsPageProps) {
   const session = await requireApprovedSession();
-  const isAdmin = session.role === "admin";
   const params = await searchParams;
-  const prayerRequests = await listPrayerRequestsForMembers(60);
   const errorMessage = params.error ? prayerErrorMessages[params.error] : null;
   const noticeMessage = params.notice ? prayerNoticeMessages[params.notice] : null;
 
@@ -58,8 +45,8 @@ export default async function PrayerRequestsPage({ searchParams }: PrayerRequest
         <section className="panel">
           <h1>Prayer Requests</h1>
           <p className="muted">
-            Share your request with brothers in the ministry. Anonymous mode is enabled by default
-            for safety.
+            Share your request with ministry leadership. Requests are private by default and are
+            not shown to other members unless leadership publishes a prayer post.
           </p>
           <p className="muted">Signed in as {session.fullName ?? session.email}.</p>
 
@@ -85,62 +72,6 @@ export default async function PrayerRequestsPage({ searchParams }: PrayerRequest
               Submit Prayer Request
             </button>
           </form>
-        </section>
-
-        <section className="panel">
-          <h2>Community Prayer Wall</h2>
-          {prayerRequests === null ? (
-            <p className="muted">
-              Database not configured yet. Set `DATABASE_URL` to submit and view requests.
-            </p>
-          ) : prayerRequests.length === 0 ? (
-            <p className="muted">No prayer requests submitted yet.</p>
-          ) : (
-            <ul className="inline-list">
-              {prayerRequests.map((request) => (
-                <li key={request.id}>
-                  <strong>
-                    {request.isAnonymous
-                      ? "Anonymous Brother"
-                      : request.displayName ?? "Brother in Christ"}
-                  </strong>
-                  <div className="muted">Submitted: {formatDate(request.createdAt)}</div>
-                  <div className="muted">
-                    {request.reviewedAt ? "Reviewed by leadership" : "Awaiting leadership review"}
-                  </div>
-                  <ScriptureParagraphs
-                    text={request.requestText}
-                    className="text-block"
-                    paragraphClassName="text-block-paragraph"
-                  />
-                  {isAdmin ? (
-                    <div className="action-row">
-                      <Link
-                        className="button secondary"
-                        href={getAdminEditHref({
-                          contentType: "prayer-requests",
-                          itemId: request.id,
-                          returnTo: "/prayer-requests",
-                        })}
-                      >
-                        Edit Request
-                      </Link>
-                      <Link
-                        className="button danger"
-                        href={getAdminDeleteHref({
-                          contentType: "prayer-requests",
-                          itemId: request.id,
-                          returnTo: "/prayer-requests",
-                        })}
-                      >
-                        Delete Request
-                      </Link>
-                    </div>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          )}
         </section>
       </main>
     </div>

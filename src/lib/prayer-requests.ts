@@ -27,6 +27,8 @@ type CreatePrayerRequestInput = {
   requestText: string;
 };
 
+export type PublishPrayerRequestResult = "published" | "request_not_found";
+
 function isPrayerStatus(value: string): value is PrayerRequest["status"] {
   return value === "open" || value === "answered" || value === "archived";
 }
@@ -157,4 +159,66 @@ export async function markPrayerRequestReviewed(input: {
   `;
 
   return rows.length > 0;
+}
+
+export async function publishPrayerRequestToPrayerPost(input: {
+  prayerRequestId: number;
+  publisherMemberId: string;
+}): Promise<PublishPrayerRequestResult> {
+  const sql = getSqlClient();
+  if (!sql) {
+    throw new Error("DATABASE_UNAVAILABLE");
+  }
+
+  const requestRows = await sql<
+    {
+      id: number;
+      display_name: string | null;
+      is_anonymous: boolean;
+      request_text: string;
+    }[]
+  >`
+    select
+      id,
+      display_name,
+      is_anonymous,
+      request_text
+    from prayer_requests
+    where id = ${input.prayerRequestId}
+    limit 1
+  `;
+
+  const request = requestRows[0];
+  if (!request) {
+    return "request_not_found";
+  }
+
+  const title = request.is_anonymous
+    ? "Prayer Request (Anonymous)"
+    : `Prayer Request: ${request.display_name ?? "Brother in Christ"}`;
+
+  await sql`
+    insert into prayer_circle_posts (
+      created_by,
+      title,
+      body,
+      published_at
+    )
+    values (
+      ${input.publisherMemberId},
+      ${title},
+      ${request.request_text},
+      now()
+    )
+  `;
+
+  await sql`
+    update prayer_requests
+    set
+      reviewed_by = ${input.publisherMemberId},
+      reviewed_at = coalesce(reviewed_at, now())
+    where id = ${input.prayerRequestId}
+  `;
+
+  return "published";
 }

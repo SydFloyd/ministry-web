@@ -31,6 +31,8 @@ const adminErrorMessages: Record<string, string> = {
   news_create_failed: "Failed to publish news item.",
   prayer_review_invalid_id: "Prayer request ID is invalid.",
   prayer_review_failed: "Failed to mark prayer request as reviewed.",
+  prayer_publish_invalid_id: "Prayer request ID is invalid for publish.",
+  prayer_publish_failed: "Failed to publish prayer request.",
   contact_invalid_message_id: "Contact message ID is invalid.",
   contact_resolve_failed: "Failed to resolve contact message.",
   database_not_initialized: "Database schema is not initialized yet.",
@@ -46,6 +48,7 @@ const adminNoticeMessages: Record<string, string> = {
   prayer_reviewed: "Prayer request marked as reviewed.",
   prayer_already_reviewed_or_missing:
     "Prayer request was already reviewed or no longer exists.",
+  prayer_request_published: "Prayer request was published to Prayer Circle.",
   contact_resolved: "Contact message marked as resolved.",
   contact_already_resolved_or_missing:
     "Contact message was already resolved or no longer exists.",
@@ -231,10 +234,18 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                   />
                   <div className="action-row">
                     <form
-                      action={`/api/admin/prayer-requests/${request.id}/review`}
+                      action={`/api/admin/prayer-requests/${request.id}/publish`}
                       method="post"
                     >
                       <button className="button primary" type="submit">
+                        Publish As Prayer Post
+                      </button>
+                    </form>
+                    <form
+                      action={`/api/admin/prayer-requests/${request.id}/review`}
+                      method="post"
+                    >
+                      <button className="button secondary" type="submit">
                         Mark Reviewed
                       </button>
                     </form>
