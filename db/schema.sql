@@ -62,6 +62,23 @@ create table if not exists prayer_requests (
 create index if not exists idx_prayer_requests_reviewed_at on prayer_requests(reviewed_at);
 create index if not exists idx_prayer_requests_created_at on prayer_requests(created_at desc);
 
+create table if not exists contact_messages (
+  id bigserial primary key,
+  member_id uuid references members(id) on delete set null,
+  sender_name text not null,
+  sender_email text not null,
+  category text not null check (category in ('general', 'prayer', 'support', 'event', 'other')),
+  subject text not null,
+  message_text text not null,
+  status text not null default 'open' check (status in ('open', 'resolved')),
+  resolved_by uuid references members(id) on delete set null,
+  resolved_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_contact_messages_status_created_at
+  on contact_messages(status, created_at asc);
+
 create table if not exists encouragement_posts (
   id bigserial primary key,
   author_id uuid references members(id) on delete set null,

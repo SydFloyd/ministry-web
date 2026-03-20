@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ScriptureParagraphs } from "@/components/scripture-paragraphs";
 import { SiteHeader } from "@/components/site-header";
+import { getAdminDeleteHref, getAdminEditHref } from "@/lib/admin-content";
 import { requireApprovedSession } from "@/lib/auth/guards";
 import { listPublishedPraisePosts } from "@/lib/praise";
 
@@ -38,6 +40,7 @@ function formatDate(value: string) {
 
 export default async function PraisePage({ searchParams }: PraisePageProps) {
   const session = await requireApprovedSession();
+  const isAdmin = session.role === "admin";
   const params = await searchParams;
   const posts = await listPublishedPraisePosts(session.memberId, 60);
   const errorMessage = params.error ? praiseErrorMessages[params.error] : null;
@@ -86,6 +89,31 @@ export default async function PraisePage({ searchParams }: PraisePageProps) {
                     className="text-block"
                     paragraphClassName="text-block-paragraph"
                   />
+
+                  {isAdmin ? (
+                    <div className="action-row">
+                      <Link
+                        className="button secondary"
+                        href={getAdminEditHref({
+                          contentType: "praise",
+                          itemId: post.id,
+                          returnTo: "/praise",
+                        })}
+                      >
+                        Edit Post
+                      </Link>
+                      <Link
+                        className="button danger"
+                        href={getAdminDeleteHref({
+                          contentType: "praise",
+                          itemId: post.id,
+                          returnTo: "/praise",
+                        })}
+                      >
+                        Delete Post
+                      </Link>
+                    </div>
+                  ) : null}
 
                   <form className="auth-form" action="/api/praise/react" method="post">
                     <input type="hidden" name="postId" value={post.id} />

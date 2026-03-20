@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ScriptureParagraphs } from "@/components/scripture-paragraphs";
 import { SiteHeader } from "@/components/site-header";
+import { getAdminDeleteHref, getAdminEditHref } from "@/lib/admin-content";
 import { requireApprovedSession } from "@/lib/auth/guards";
 import { listPublishedEncouragementPosts } from "@/lib/encouragement-wall";
 
@@ -44,6 +46,7 @@ export default async function EncouragementWallPage({
   searchParams,
 }: EncouragementWallPageProps) {
   const session = await requireApprovedSession();
+  const isAdmin = session.role === "admin";
   const params = await searchParams;
   const posts = await listPublishedEncouragementPosts(session.memberId, 50);
   const errorMessage = params.error ? encouragementErrorMessages[params.error] : null;
@@ -92,6 +95,31 @@ export default async function EncouragementWallPage({
                         className="text-block"
                         paragraphClassName="text-block-paragraph"
                       />
+
+                      {isAdmin ? (
+                        <div className="action-row">
+                          <Link
+                            className="button secondary"
+                            href={getAdminEditHref({
+                              contentType: "encouragement-wall",
+                              itemId: post.id,
+                              returnTo: "/encouragement-wall",
+                            })}
+                          >
+                            Edit Post
+                          </Link>
+                          <Link
+                            className="button danger"
+                            href={getAdminDeleteHref({
+                              contentType: "encouragement-wall",
+                              itemId: post.id,
+                              returnTo: "/encouragement-wall",
+                            })}
+                          >
+                            Delete Post
+                          </Link>
+                        </div>
+                      ) : null}
 
                       {poll ? (
                         <section className="panel">

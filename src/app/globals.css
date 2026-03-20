@@ -342,6 +342,12 @@ h3 {
   background: color-mix(in srgb, var(--surface) 85%, transparent);
 }
 
+.button.danger {
+  color: #fff6f2;
+  background: linear-gradient(145deg, #b1462d, #7e2f1d);
+  box-shadow: 0 12px 24px rgb(54 15 9 / 0.28);
+}
+
 .panel {
   border: 1px solid var(--border);
   border-radius: 1rem;
@@ -367,6 +373,25 @@ h3 {
   gap: 0.85rem;
 }
 
+.admin-create-grid {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.admin-create-row {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.admin-create-row.two-column {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-create-row.three-column {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .feature-card {
   display: grid;
   gap: 0.6rem;
@@ -380,6 +405,17 @@ h3 {
       color-mix(in srgb, white 94%, transparent)
     );
   padding: 0.85rem;
+}
+
+.feature-title-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--bronze) 55%, transparent);
+  text-underline-offset: 0.13em;
+}
+
+.feature-title-link:hover {
+  color: color-mix(in srgb, var(--olive) 85%, var(--ink));
 }
 
 .feature-head {
@@ -731,5 +767,10 @@ h3 {
   .feature-head {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .admin-create-row.two-column,
+  .admin-create-row.three-column {
+    grid-template-columns: 1fr;
   }
 }

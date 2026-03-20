@@ -10,6 +10,29 @@ type TriviaAnswerType = "text" | "number" | "book";
 type QuestionDraft = {
   id: number;
   answerType: TriviaAnswerType;
+  prompt: string;
+  answersValue: string;
+};
+
+type HiddenField = {
+  name: string;
+  value: string | number;
+};
+
+type TriviaQuestionSeed = {
+  answerType: TriviaAnswerType;
+  prompt: string;
+  acceptedAnswers: string[];
+};
+
+type BibleTriviaComposerFormProps = {
+  actionPath?: string;
+  redirectTo?: string;
+  submitLabel?: string;
+  initialTitle?: string;
+  initialSummary?: string;
+  initialQuestions?: TriviaQuestionSeed[];
+  hiddenFields?: HiddenField[];
 };
 
 const bibleBooks = [
@@ -85,12 +108,43 @@ function makeQuestion(id: number): QuestionDraft {
   return {
     id,
     answerType: "text",
+    prompt: "",
+    answersValue: "",
   };
 }
 
-export function BibleTriviaComposerForm() {
-  const [nextQuestionId, setNextQuestionId] = useState(2);
-  const [questions, setQuestions] = useState<QuestionDraft[]>([makeQuestion(1)]);
+function questionSeedToDraft(seed: TriviaQuestionSeed, id: number): QuestionDraft {
+  const answersValue =
+    seed.answerType === "text"
+      ? seed.acceptedAnswers.join("\n")
+      : seed.acceptedAnswers[0] ?? "";
+
+  return {
+    id,
+    answerType: seed.answerType,
+    prompt: seed.prompt,
+    answersValue,
+  };
+}
+
+export function BibleTriviaComposerForm({
+  actionPath = "/api/admin/bible-trivia/create",
+  redirectTo = "/admin/create/bible-trivia",
+  submitLabel = "Publish Bible Trivia",
+  initialTitle = "",
+  initialSummary = "",
+  initialQuestions = [],
+  hiddenFields = [],
+}: BibleTriviaComposerFormProps) {
+  const seededQuestions =
+    initialQuestions.length > 0
+      ? initialQuestions.slice(0, MAX_QUESTIONS).map((seed, index) => questionSeedToDraft(seed, index + 1))
+      : [makeQuestion(1)];
+
+  const [title, setTitle] = useState(initialTitle);
+  const [summary, setSummary] = useState(initialSummary);
+  const [nextQuestionId, setNextQuestionId] = useState(seededQuestions.length + 1);
+  const [questions, setQuestions] = useState<QuestionDraft[]>(seededQuestions);
 
   function addQuestion() {
     setQuestions((current) => {
@@ -121,6 +175,33 @@ export function BibleTriviaComposerForm() {
           ? {
               ...question,
               answerType,
+              answersValue: "",
+            }
+          : question,
+      ),
+    );
+  }
+
+  function setQuestionPrompt(index: number, prompt: string) {
+    setQuestions((current) =>
+      current.map((question, itemIndex) =>
+        itemIndex === index
+          ? {
+              ...question,
+              prompt,
+            }
+          : question,
+      ),
+    );
+  }
+
+  function setQuestionAnswersValue(index: number, answersValue: string) {
+    setQuestions((current) =>
+      current.map((question, itemIndex) =>
+        itemIndex === index
+          ? {
+              ...question,
+              answersValue,
             }
           : question,
       ),
@@ -128,8 +209,11 @@ export function BibleTriviaComposerForm() {
   }
 
   return (
-    <form className="auth-form" action="/api/admin/bible-trivia/create" method="post">
-      <input type="hidden" name="redirectTo" value="/admin/create/bible-trivia" />
+    <form className="auth-form" action={actionPath} method="post">
+      <input type="hidden" name="redirectTo" value={redirectTo} />
+      {hiddenFields.map((field) => (
+        <input key={field.name} type="hidden" name={field.name} value={field.value} />
+      ))}
 
       <label className="auth-label" htmlFor="trivia-title">
         Header
@@ -141,6 +225,8 @@ export function BibleTriviaComposerForm() {
         type="text"
         maxLength={180}
         required
+        value={title}
+        onChange={(event) => setTitle(event.target.value)}
       />
 
       <label className="auth-label" htmlFor="trivia-summary">
@@ -152,6 +238,8 @@ export function BibleTriviaComposerForm() {
         name="summary"
         rows={3}
         maxLength={320}
+        value={summary}
+        onChange={(event) => setSummary(event.target.value)}
       />
 
       <h3>Questions</h3>
@@ -193,7 +281,9 @@ export function BibleTriviaComposerForm() {
               name={`questionPrompt_${slot}`}
               rows={3}
               maxLength={600}
-              required={slot === 1}
+              required
+              value={question.prompt}
+              onChange={(event) => setQuestionPrompt(index, event.target.value)}
             />
 
             <label className="auth-label" htmlFor={`trivia-question-type-${slot}`}>
@@ -222,21 +312,22 @@ export function BibleTriviaComposerForm() {
                 id={`trivia-question-answers-${slot}`}
                 name={`questionAnswers_${slot}`}
                 placeholder="Example: 153"
-                required={slot === 1}
+                required
                 step="any"
                 type="number"
+                value={question.answersValue}
+                onChange={(event) => setQuestionAnswersValue(index, event.target.value)}
               />
             ) : question.answerType === "book" ? (
               <select
                 className="auth-input"
                 id={`trivia-question-answers-${slot}`}
                 name={`questionAnswers_${slot}`}
-                required={slot === 1}
-                defaultValue=""
+                required
+                value={question.answersValue}
+                onChange={(event) => setQuestionAnswersValue(index, event.target.value)}
               >
-                <option disabled value="">
-                  Select a Bible book
-                </option>
+                <option value="">Select a Bible book</option>
                 {bibleBooks.map((book) => (
                   <option key={book} value={book}>
                     {book}
@@ -251,7 +342,9 @@ export function BibleTriviaComposerForm() {
                 rows={3}
                 maxLength={1800}
                 placeholder={"Example answer 1\nExample answer 2"}
-                required={slot === 1}
+                required
+                value={question.answersValue}
+                onChange={(event) => setQuestionAnswersValue(index, event.target.value)}
               />
             )}
 
@@ -279,7 +372,7 @@ export function BibleTriviaComposerForm() {
       })}
 
       <button className="button primary" type="submit">
-        Publish Bible Trivia
+        {submitLabel}
       </button>
     </form>
   );

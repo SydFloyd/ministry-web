@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ScriptureParagraphs } from "@/components/scripture-paragraphs";
 import { SiteHeader } from "@/components/site-header";
+import { getAdminDeleteHref, getAdminEditHref } from "@/lib/admin-content";
 import { requireApprovedSession } from "@/lib/auth/guards";
 import { listPrayerRequestsForMembers } from "@/lib/prayer-requests";
 
@@ -37,6 +39,7 @@ function formatDate(value: string) {
 
 export default async function PrayerRequestsPage({ searchParams }: PrayerRequestsPageProps) {
   const session = await requireApprovedSession();
+  const isAdmin = session.role === "admin";
   const params = await searchParams;
   const prayerRequests = await listPrayerRequestsForMembers(60);
   const errorMessage = params.error ? prayerErrorMessages[params.error] : null;
@@ -110,6 +113,30 @@ export default async function PrayerRequestsPage({ searchParams }: PrayerRequest
                     className="text-block"
                     paragraphClassName="text-block-paragraph"
                   />
+                  {isAdmin ? (
+                    <div className="action-row">
+                      <Link
+                        className="button secondary"
+                        href={getAdminEditHref({
+                          contentType: "prayer-requests",
+                          itemId: request.id,
+                          returnTo: "/prayer-requests",
+                        })}
+                      >
+                        Edit Request
+                      </Link>
+                      <Link
+                        className="button danger"
+                        href={getAdminDeleteHref({
+                          contentType: "prayer-requests",
+                          itemId: request.id,
+                          returnTo: "/prayer-requests",
+                        })}
+                      >
+                        Delete Request
+                      </Link>
+                    </div>
+                  ) : null}
                 </li>
               ))}
             </ul>

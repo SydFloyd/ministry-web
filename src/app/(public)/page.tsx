@@ -3,6 +3,7 @@ import { FeatureGrid } from "@/components/feature-grid";
 import { ScriptureParagraphs } from "@/components/scripture-paragraphs";
 import { ScriptureText } from "@/components/scripture-text";
 import { SiteHeader } from "@/components/site-header";
+import { getAdminDeleteHref, getAdminEditHref } from "@/lib/admin-content";
 import { readSessionFromCookies } from "@/lib/auth/session";
 import { mvpFeatures } from "@/lib/ministry-features";
 import { listPublishedNews } from "@/lib/news";
@@ -22,6 +23,7 @@ const memberComponentLinks = [
 export default async function HomePage() {
   const session = await readSessionFromCookies();
   const isApprovedMember = session?.approvalStatus === "approved";
+  const isAdmin = session?.approvalStatus === "approved" && session.role === "admin";
 
   if (!isApprovedMember) {
     return (
@@ -108,6 +110,30 @@ export default async function HomePage() {
                     className="text-block muted"
                     paragraphClassName="text-block-paragraph"
                   />
+                  {isAdmin ? (
+                    <div className="action-row">
+                      <Link
+                        className="button secondary"
+                        href={getAdminEditHref({
+                          contentType: "news",
+                          itemId: item.id,
+                          returnTo: "/",
+                        })}
+                      >
+                        Edit News Item
+                      </Link>
+                      <Link
+                        className="button danger"
+                        href={getAdminDeleteHref({
+                          contentType: "news",
+                          itemId: item.id,
+                          returnTo: "/",
+                        })}
+                      >
+                        Delete News Item
+                      </Link>
+                    </div>
+                  ) : null}
                 </li>
               ))}
             </ul>

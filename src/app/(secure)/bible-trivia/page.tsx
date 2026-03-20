@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
+import { getAdminDeleteHref, getAdminEditHref } from "@/lib/admin-content";
 import { requireApprovedSession } from "@/lib/auth/guards";
 import { BIBLE_BOOK_NAMES, getLatestPublishedTriviaForMember } from "@/lib/bible-trivia";
 
@@ -55,6 +57,7 @@ function formatAnswerTypeLabel(value: "text" | "number" | "book") {
 
 export default async function BibleTriviaPage({ searchParams }: BibleTriviaPageProps) {
   const session = await requireApprovedSession();
+  const isAdmin = session.role === "admin";
   const params = await searchParams;
   const trivia = await getLatestPublishedTriviaForMember(session.memberId);
   const errorMessage = params.error ? triviaErrorMessages[params.error] : null;
@@ -95,6 +98,30 @@ export default async function BibleTriviaPage({ searchParams }: BibleTriviaPageP
             <p className="muted">
               Published {formatDate(trivia.post.publishedAt)} - Participants: {trivia.totalParticipants}
             </p>
+            {isAdmin ? (
+              <div className="action-row">
+                <Link
+                  className="button secondary"
+                  href={getAdminEditHref({
+                    contentType: "bible-trivia",
+                    itemId: trivia.post.id,
+                    returnTo: "/bible-trivia",
+                  })}
+                >
+                  Edit Trivia Post
+                </Link>
+                <Link
+                  className="button danger"
+                  href={getAdminDeleteHref({
+                    contentType: "bible-trivia",
+                    itemId: trivia.post.id,
+                    returnTo: "/bible-trivia",
+                  })}
+                >
+                  Delete Trivia Post
+                </Link>
+              </div>
+            ) : null}
 
             {trivia.memberSubmission ? (
               <section className="panel">

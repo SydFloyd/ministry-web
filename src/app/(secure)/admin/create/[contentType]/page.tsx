@@ -54,6 +54,16 @@ const contentTypeConfigs: Record<string, ContentTypeConfig> = {
       "Member submissions are scored in place with running success-rate bars.",
     ],
   },
+  events: {
+    title: "Create Event",
+    summary: "Publish calendar and upcoming-events records for members.",
+    statusLabel: "Live composer",
+    buildNotes: [
+      "Create podcast and in-person fellowship events in one workflow.",
+      "Set start/end date-time with category tags.",
+      "Published events appear on both Calendar and Upcoming Events pages.",
+    ],
+  },
   "encouragement-wall": {
     title: "Create Encouragement Wall Post",
     summary: "Publish encouragement posts and optional poll prompts.",
@@ -67,11 +77,11 @@ const contentTypeConfigs: Record<string, ContentTypeConfig> = {
   "birthdays-anniversaries": {
     title: "Create Birthday and Anniversary Post",
     summary: "Publish celebration highlights for birthdays and anniversaries.",
-    statusLabel: "Scaffold only",
+    statusLabel: "Live composer",
     buildNotes: [
-      "Create a celebration note with date grouping.",
-      "Include optional scripture or encouragement text.",
-      "Visibility controls for privacy-sensitive entries.",
+      "Add birthdays and anniversaries with month/day sorting.",
+      "Optionally include year for milestone context.",
+      "Visibility controls allow privacy-aware celebration records.",
     ],
   },
 };
@@ -123,6 +133,21 @@ const composerErrorMessages: Record<string, string> = {
   trivia_number_answer_invalid: "A number question has a non-numeric accepted answer.",
   trivia_book_answer_invalid: "A book question has an invalid Bible book answer.",
   trivia_answer_too_long: "One of the accepted answers is too long.",
+  event_missing_fields: "Event title, category, and start date/time are required.",
+  event_invalid_category: "Event category is invalid.",
+  event_title_too_long: "Event title cannot exceed 180 characters.",
+  event_description_too_long: "Event description is too long.",
+  event_invalid_start: "Event start date/time is invalid.",
+  event_invalid_end: "Event end date/time is invalid.",
+  event_end_before_start: "Event end date/time cannot be before start date/time.",
+  event_create_failed: "Failed to publish event.",
+  celebration_missing_fields: "Display name, month, and day are required.",
+  celebration_invalid_type: "Celebration type is invalid.",
+  celebration_name_too_long: "Display name is too long.",
+  celebration_invalid_month: "Month must be between 1 and 12.",
+  celebration_invalid_day: "Day must be between 1 and 31.",
+  celebration_invalid_year: "Year is invalid.",
+  celebration_create_failed: "Failed to publish celebration.",
   trivia_create_failed: "Failed to publish Bible trivia.",
   database_unavailable: "Database is unavailable. Check DATABASE_URL.",
   database_not_initialized: "Database schema is not initialized yet.",
@@ -135,6 +160,8 @@ const composerNoticeMessages: Record<string, string> = {
   praise_created: "Praise post saved successfully.",
   encouragement_created: "Encouragement post saved successfully.",
   trivia_created: "Bible trivia saved successfully.",
+  event_created: "Event saved successfully.",
+  celebration_created: "Celebration saved successfully.",
 };
 
 export async function generateMetadata({
@@ -396,15 +423,170 @@ export default async function CreateContentPage({
           </section>
         ) : null}
 
+        {contentType === "events" ? (
+          <section className="panel">
+            <h2>Event Composer</h2>
+            <p className="muted">
+              Publish events for both the Calendar and Upcoming Events member pages.
+            </p>
+            <form className="auth-form" action="/api/admin/events/create" method="post">
+              <input type="hidden" name="redirectTo" value="/admin/create/events" />
+
+              <label className="auth-label" htmlFor="event-title">
+                Title
+              </label>
+              <input
+                className="auth-input"
+                id="event-title"
+                name="title"
+                type="text"
+                maxLength={180}
+                required
+              />
+
+              <label className="auth-label" htmlFor="event-category">
+                Category
+              </label>
+              <select className="auth-input" id="event-category" name="category" defaultValue="fellowship">
+                <option value="podcast">Podcast</option>
+                <option value="fellowship">Fellowship</option>
+                <option value="bbq">BBQ</option>
+                <option value="fishing">Fishing</option>
+                <option value="camping">Camping</option>
+                <option value="other">Other</option>
+              </select>
+
+              <label className="auth-label" htmlFor="event-starts-at">
+                Starts At
+              </label>
+              <input
+                className="auth-input"
+                id="event-starts-at"
+                name="startsAt"
+                type="datetime-local"
+                required
+              />
+
+              <label className="auth-label" htmlFor="event-ends-at">
+                Ends At (Optional)
+              </label>
+              <input
+                className="auth-input"
+                id="event-ends-at"
+                name="endsAt"
+                type="datetime-local"
+              />
+
+              <label className="auth-label" htmlFor="event-description">
+                Description (Optional)
+              </label>
+              <textarea
+                className="auth-input auth-textarea"
+                id="event-description"
+                name="description"
+                rows={4}
+                maxLength={5000}
+              />
+
+              <label className="auth-checkbox">
+                <input name="isPublic" type="checkbox" defaultChecked />
+                Show this event to members
+              </label>
+
+              <button className="button primary" type="submit">
+                Publish Event
+              </button>
+            </form>
+          </section>
+        ) : null}
+
         {contentType === "birthdays-anniversaries" ? (
           <section className="panel">
-            <h2>Composer Scaffold</h2>
+            <h2>Celebration Composer</h2>
             <p className="muted">
-              This composer is intentionally scaffolded and ready for implementation.
+              Add birthdays and anniversaries that appear on the celebration board.
             </p>
-            <p className="muted">
-              For now, continue using live features while this workflow is built.
-            </p>
+            <form
+              className="auth-form"
+              action="/api/admin/birthdays-anniversaries/create"
+              method="post"
+            >
+              <input
+                type="hidden"
+                name="redirectTo"
+                value="/admin/create/birthdays-anniversaries"
+              />
+
+              <label className="auth-label" htmlFor="celebration-name">
+                Display Name
+              </label>
+              <input
+                className="auth-input"
+                id="celebration-name"
+                name="displayName"
+                type="text"
+                maxLength={160}
+                required
+              />
+
+              <label className="auth-label" htmlFor="celebration-type">
+                Type
+              </label>
+              <select
+                className="auth-input"
+                id="celebration-type"
+                name="celebrationType"
+                defaultValue="birthday"
+              >
+                <option value="birthday">Birthday</option>
+                <option value="anniversary">Anniversary</option>
+              </select>
+
+              <label className="auth-label" htmlFor="celebration-month">
+                Month
+              </label>
+              <select className="auth-input" id="celebration-month" name="month" defaultValue="1">
+                {Array.from({ length: 12 }, (_, index) => index + 1).map((month) => (
+                  <option key={month} value={month}>
+                    {month}
+                  </option>
+                ))}
+              </select>
+
+              <label className="auth-label" htmlFor="celebration-day">
+                Day
+              </label>
+              <input
+                className="auth-input"
+                id="celebration-day"
+                name="day"
+                type="number"
+                min={1}
+                max={31}
+                required
+              />
+
+              <label className="auth-label" htmlFor="celebration-year">
+                Year (Optional)
+              </label>
+              <input
+                className="auth-input"
+                id="celebration-year"
+                name="year"
+                type="number"
+                min={1900}
+                max={2200}
+              />
+
+              <label className="auth-checkbox">
+                <input name="isPublic" type="checkbox" defaultChecked />
+                Show this celebration to members
+              </label>
+
+              <button className="button primary" type="submit">
+                Save Celebration
+              </button>
+            </form>
           </section>
         ) : null}
 
