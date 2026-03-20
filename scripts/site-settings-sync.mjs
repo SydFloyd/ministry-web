@@ -147,7 +147,7 @@ async function main() {
       process.env.NEXT_PUBLIC_SITE_LOGO_PATH,
       envLocalPath,
       "NEXT_PUBLIC_SITE_LOGO_PATH",
-      "/images/logo_big.png",
+      "/images/logo_big2.png",
     ),
   );
   const logoAlt = resolveSetting(
