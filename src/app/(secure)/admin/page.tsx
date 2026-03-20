@@ -152,13 +152,6 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
             This route is protected for approved admins and is the control center for approvals,
             moderation, and publishing.
           </p>
-
-          <ul className="inline-list">
-            <li>Review new signup requests and set approval status.</li>
-            <li>Moderate prayer requests and encouragement comments.</li>
-            <li>Use the create hub to scaffold and publish ministry content.</li>
-            <li>Members can view published content, while admins can edit it.</li>
-          </ul>
         </section>
 
         <section className="panel">
@@ -182,18 +175,6 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                 ))}
               </div>
             ))}
-          </div>
-        </section>
-
-        <section className="panel">
-          <h2>Member Management</h2>
-          <p className="muted">
-            Open the dedicated workspace for approvals, role changes, access controls, and history.
-          </p>
-          <div className="action-row">
-            <Link className="button secondary" href="/admin/members">
-              Open Member Management
-            </Link>
           </div>
         </section>
 
@@ -364,6 +345,18 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               ))}
             </ul>
           )}
+        </section>
+
+        <section className="panel">
+          <h2>Member Management</h2>
+          <p className="muted">
+            Open the dedicated workspace for approvals, role changes, access controls, and history.
+          </p>
+          <div className="action-row">
+            <Link className="button secondary" href="/admin/members">
+              Open Member Management
+            </Link>
+          </div>
         </section>
 
         <section className="panel">
