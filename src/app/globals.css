@@ -907,6 +907,7 @@ h3 {
 }
 
 .scripture-link {
+  color: inherit;
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--sand) 80%, transparent);
   text-underline-offset: 0.12em;
@@ -917,12 +918,22 @@ h3 {
 }
 
 .scripture-trigger {
+  color: inherit;
   background: transparent;
   border: 0;
   padding: 0;
   margin: 0;
   font: inherit;
   cursor: pointer;
+}
+
+.hero-member-home .scripture-link {
+  color: color-mix(in srgb, var(--sand) 88%, white);
+  text-decoration-color: color-mix(in srgb, var(--sand) 72%, transparent);
+}
+
+.hero-member-home .scripture-link:hover {
+  color: #fff;
 }
 
 .scripture-trigger:focus-visible {
