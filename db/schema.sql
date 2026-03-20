@@ -97,6 +97,52 @@ create table if not exists encouragement_poll_votes (
   unique (poll_id, member_id)
 );
 
+create table if not exists prayer_circle_posts (
+  id bigserial primary key,
+  created_by uuid references members(id) on delete set null,
+  title text not null,
+  body text not null,
+  published_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_prayer_circle_posts_published_at
+  on prayer_circle_posts(published_at desc);
+
+create table if not exists prayer_circle_reactions (
+  id bigserial primary key,
+  post_id bigint not null references prayer_circle_posts(id) on delete cascade,
+  member_id uuid not null references members(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  unique (post_id, member_id)
+);
+
+create index if not exists idx_prayer_circle_reactions_post_id
+  on prayer_circle_reactions(post_id);
+
+create table if not exists praise_posts (
+  id bigserial primary key,
+  created_by uuid references members(id) on delete set null,
+  title text not null,
+  body text not null,
+  published_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_praise_posts_published_at
+  on praise_posts(published_at desc);
+
+create table if not exists praise_reactions (
+  id bigserial primary key,
+  post_id bigint not null references praise_posts(id) on delete cascade,
+  member_id uuid not null references members(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  unique (post_id, member_id)
+);
+
+create index if not exists idx_praise_reactions_post_id
+  on praise_reactions(post_id);
+
 create table if not exists trivia_weeks (
   id bigserial primary key,
   week_of date not null unique,

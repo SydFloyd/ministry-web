@@ -25,21 +25,21 @@ const contentTypeConfigs: Record<string, ContentTypeConfig> = {
   "prayer-circle": {
     title: "Create Prayer Request Post",
     summary: "Publish a ministry-wide prayer focus post for the brotherhood.",
-    statusLabel: "Scaffold only",
+    statusLabel: "Live composer",
     buildNotes: [
       "Admin-authored prayer focus title and body.",
-      "Optional active window (start/end dates).",
       "Member prayer acknowledgements and engagement tracking.",
+      "This composer publishes immediately for approved members.",
     ],
   },
   praise: {
     title: "Create Praise Post",
     summary: "Share answered-prayer testimonies and praise reports.",
-    statusLabel: "Scaffold only",
+    statusLabel: "Live composer",
     buildNotes: [
       "Admin-authored testimony title and story body.",
-      "Optional category and tag support.",
-      "Pinned highlights for recent answered prayers.",
+      "Member praise participation tracking.",
+      "This composer publishes immediately for approved members.",
     ],
   },
   "bible-trivia": {
@@ -54,12 +54,12 @@ const contentTypeConfigs: Record<string, ContentTypeConfig> = {
   },
   "encouragement-wall": {
     title: "Create Encouragement Wall Post",
-    summary: "Prepare encouragement posts and optional poll prompts.",
-    statusLabel: "Scaffold only",
+    summary: "Publish encouragement posts and optional poll prompts.",
+    statusLabel: "Live composer",
     buildNotes: [
       "Admin-authored encouragement posts.",
       "Optional single-question poll per post.",
-      "Member comments with moderation workflow.",
+      "Member comments and poll participation.",
     ],
   },
   "birthdays-anniversaries": {
@@ -82,16 +82,40 @@ type CreateContentPageProps = {
   }>;
 };
 
-const newsErrorMessages: Record<string, string> = {
+const composerErrorMessages: Record<string, string> = {
   news_missing_fields: "News title and body are required.",
   news_title_too_long: "News title cannot exceed 180 characters.",
   news_summary_too_long: "News summary cannot exceed 320 characters.",
   news_create_failed: "Failed to publish news item.",
+  prayer_circle_missing_fields: "Prayer Circle title and body are required.",
+  prayer_circle_title_too_long: "Prayer Circle title cannot exceed 180 characters.",
+  prayer_circle_body_too_long: "Prayer Circle body is too long.",
+  prayer_circle_create_failed: "Failed to publish Prayer Circle post.",
+  praise_missing_fields: "Praise title and body are required.",
+  praise_title_too_long: "Praise title cannot exceed 180 characters.",
+  praise_body_too_long: "Praise body is too long.",
+  praise_create_failed: "Failed to publish Praise post.",
+  encouragement_missing_fields: "Encouragement title and body are required.",
+  encouragement_title_too_long: "Encouragement title cannot exceed 180 characters.",
+  encouragement_body_too_long: "Encouragement body is too long.",
+  encouragement_poll_question_too_long: "Poll question cannot exceed 280 characters.",
+  encouragement_poll_option_too_long: "Poll options cannot exceed 120 characters each.",
+  encouragement_poll_too_many_options: "A poll can include up to 6 options.",
+  encouragement_poll_needs_options:
+    "If you include a poll question, please include at least 2 options.",
+  encouragement_poll_missing_question:
+    "If you include poll options, you must include a poll question.",
+  encouragement_create_failed: "Failed to publish Encouragement post.",
   database_unavailable: "Database is unavailable. Check DATABASE_URL.",
+  database_not_initialized: "Database schema is not initialized yet.",
+  database_permission_denied: "Database permissions are missing for this action.",
 };
 
-const newsNoticeMessages: Record<string, string> = {
+const composerNoticeMessages: Record<string, string> = {
   news_created: "News item saved successfully.",
+  prayer_circle_created: "Prayer Circle post saved successfully.",
+  praise_created: "Praise post saved successfully.",
+  encouragement_created: "Encouragement post saved successfully.",
 };
 
 export async function generateMetadata({
@@ -119,10 +143,8 @@ export default async function CreateContentPage({
   }
 
   const query = await searchParams;
-  const errorMessage =
-    contentType === "news" && query.error ? newsErrorMessages[query.error] : null;
-  const noticeMessage =
-    contentType === "news" && query.notice ? newsNoticeMessages[query.notice] : null;
+  const errorMessage = query.error ? composerErrorMessages[query.error] : null;
+  const noticeMessage = query.notice ? composerNoticeMessages[query.notice] : null;
 
   return (
     <div className="page-wrap">
@@ -200,17 +222,161 @@ export default async function CreateContentPage({
               </button>
             </form>
           </section>
-        ) : (
+        ) : null}
+
+        {contentType === "prayer-circle" ? (
+          <section className="panel">
+            <h2>Prayer Circle Composer</h2>
+            <p className="muted">
+              Publish a prayer focus post that members can mark when they have prayed.
+            </p>
+            <form className="auth-form" action="/api/admin/prayer-circle/create" method="post">
+              <input type="hidden" name="redirectTo" value="/admin/create/prayer-circle" />
+
+              <label className="auth-label" htmlFor="prayer-circle-title">
+                Title
+              </label>
+              <input
+                className="auth-input"
+                id="prayer-circle-title"
+                name="title"
+                type="text"
+                maxLength={180}
+                required
+              />
+
+              <label className="auth-label" htmlFor="prayer-circle-body">
+                Body
+              </label>
+              <textarea
+                className="auth-input auth-textarea"
+                id="prayer-circle-body"
+                name="body"
+                rows={6}
+                maxLength={5000}
+                required
+              />
+
+              <button className="button primary" type="submit">
+                Publish Prayer Circle Post
+              </button>
+            </form>
+          </section>
+        ) : null}
+
+        {contentType === "praise" ? (
+          <section className="panel">
+            <h2>Praise Composer</h2>
+            <p className="muted">
+              Publish answered-prayer praise reports members can react to in unity.
+            </p>
+            <form className="auth-form" action="/api/admin/praise/create" method="post">
+              <input type="hidden" name="redirectTo" value="/admin/create/praise" />
+
+              <label className="auth-label" htmlFor="praise-title">
+                Title
+              </label>
+              <input
+                className="auth-input"
+                id="praise-title"
+                name="title"
+                type="text"
+                maxLength={180}
+                required
+              />
+
+              <label className="auth-label" htmlFor="praise-body">
+                Body
+              </label>
+              <textarea
+                className="auth-input auth-textarea"
+                id="praise-body"
+                name="body"
+                rows={6}
+                maxLength={5000}
+                required
+              />
+
+              <button className="button primary" type="submit">
+                Publish Praise Post
+              </button>
+            </form>
+          </section>
+        ) : null}
+
+        {contentType === "encouragement-wall" ? (
+          <section className="panel">
+            <h2>Encouragement Composer</h2>
+            <p className="muted">
+              Publish encouragement content with an optional single-question poll.
+            </p>
+            <form className="auth-form" action="/api/admin/encouragement-wall/create" method="post">
+              <input type="hidden" name="redirectTo" value="/admin/create/encouragement-wall" />
+
+              <label className="auth-label" htmlFor="encouragement-title">
+                Title
+              </label>
+              <input
+                className="auth-input"
+                id="encouragement-title"
+                name="title"
+                type="text"
+                maxLength={180}
+                required
+              />
+
+              <label className="auth-label" htmlFor="encouragement-body">
+                Body
+              </label>
+              <textarea
+                className="auth-input auth-textarea"
+                id="encouragement-body"
+                name="body"
+                rows={6}
+                maxLength={5000}
+                required
+              />
+
+              <label className="auth-label" htmlFor="encouragement-poll-question">
+                Poll Question (Optional)
+              </label>
+              <input
+                className="auth-input"
+                id="encouragement-poll-question"
+                name="pollQuestion"
+                type="text"
+                maxLength={280}
+              />
+
+              <label className="auth-label" htmlFor="encouragement-poll-options">
+                Poll Options (Optional, one per line)
+              </label>
+              <textarea
+                className="auth-input auth-textarea"
+                id="encouragement-poll-options"
+                name="pollOptions"
+                rows={4}
+                placeholder={"Option 1\nOption 2"}
+              />
+
+              <button className="button primary" type="submit">
+                Publish Encouragement Post
+              </button>
+            </form>
+          </section>
+        ) : null}
+
+        {contentType === "bible-trivia" || contentType === "birthdays-anniversaries" ? (
           <section className="panel">
             <h2>Composer Scaffold</h2>
             <p className="muted">
               This composer is intentionally scaffolded and ready for implementation.
             </p>
             <p className="muted">
-              For now, please continue using existing live features while this workflow is built.
+              For now, continue using live features while this workflow is built.
             </p>
           </section>
-        )}
+        ) : null}
 
         <section className="panel">
           <h2>Planned Build Notes</h2>

@@ -38,16 +38,16 @@ This scaffold uses Next.js (App Router) + TypeScript because it handles:
   - `/account` protected account settings page for signed-in users
   - `/pending-approval` gated waiting state
   - `/prayer-requests` protected member page (anonymous-safe submission + wall)
-  - `/prayer-circle` protected member placeholder
-  - `/praise` protected member placeholder
+  - `/prayer-circle` protected member feed (admin posts + simple participation reaction)
+  - `/praise` protected member feed (admin posts + simple participation reaction)
   - `/bible-trivia` protected member placeholder
-  - `/encouragement-wall` protected member placeholder
+  - `/encouragement-wall` protected member feed (admin posts + comments + optional poll)
   - `/calendar` protected member placeholder
   - `/birthdays-anniversaries` protected member placeholder
   - `/upcoming-events` protected member placeholder
   - `/contact` protected member placeholder
   - `/admin` protected admin scaffold (admin role required)
-  - `/admin/create/[contentType]` admin composer routes (news live, others scaffolded)
+  - `/admin/create/[contentType]` admin composer routes (news/prayer-circle/praise/encouragement live)
   - `/members` legacy compatibility redirect to `/`
 - Auth flow foundation:
   - signed session cookie guard in `src/proxy.ts`
