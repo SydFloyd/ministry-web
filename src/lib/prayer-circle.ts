@@ -29,7 +29,7 @@ export type PrayerCirclePost = {
   hasReacted: boolean;
 };
 
-export type PrayerCircleReactionResult = "added" | "already_marked" | "post_not_found";
+export type PrayerCircleReactionResult = "added" | "removed" | "post_not_found";
 
 function toNumber(value: NumericValue) {
   if (typeof value === "number") {
@@ -73,36 +73,13 @@ export async function createPrayerCirclePost(input: {
   return toNumber(rows[0].id);
 }
 
-export async function markPrayerCircleReaction(input: {
+export async function togglePrayerCircleReaction(input: {
   postId: number;
   memberId: string;
 }): Promise<PrayerCircleReactionResult> {
   const sql = getSqlClient();
   if (!sql) {
     throw new Error("DATABASE_UNAVAILABLE");
-  }
-
-  const inserted = await sql<{ id: NumericValue }[]>`
-    insert into prayer_circle_reactions (
-      post_id,
-      member_id
-    )
-    select
-      ${input.postId},
-      ${input.memberId}
-    where exists (
-      select 1
-      from prayer_circle_posts
-      where id = ${input.postId}
-        and published_at is not null
-    )
-    on conflict (post_id, member_id)
-    do nothing
-    returning id
-  `;
-
-  if (inserted.length > 0) {
-    return "added";
   }
 
   const postExists = await sql<{ id: NumericValue }[]>`
@@ -113,7 +90,35 @@ export async function markPrayerCircleReaction(input: {
     limit 1
   `;
 
-  return postExists.length > 0 ? "already_marked" : "post_not_found";
+  if (postExists.length === 0) {
+    return "post_not_found";
+  }
+
+  const deleted = await sql<{ id: NumericValue }[]>`
+    delete from prayer_circle_reactions
+    where post_id = ${input.postId}
+      and member_id = ${input.memberId}
+    returning id
+  `;
+
+  if (deleted.length > 0) {
+    return "removed";
+  }
+
+  await sql`
+    insert into prayer_circle_reactions (
+      post_id,
+      member_id
+    )
+    values (
+      ${input.postId},
+      ${input.memberId}
+    )
+    on conflict (post_id, member_id)
+    do nothing
+  `;
+
+  return "added";
 }
 
 export async function listPublishedPrayerCirclePosts(memberId: string, limit = 50) {

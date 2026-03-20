@@ -34,9 +34,6 @@ const editErrorMessages: Record<string, string> = {
   news_missing_fields: "News title and body are required.",
   news_title_too_long: "News title cannot exceed 180 characters.",
   news_summary_too_long: "News summary cannot exceed 320 characters.",
-  prayer_missing_text: "Please enter a prayer request before saving.",
-  prayer_too_long: "Prayer request is too long (max 4000 characters).",
-  prayer_invalid_status: "Prayer request status is invalid.",
   prayer_circle_missing_fields: "Prayer Circle title and body are required.",
   prayer_circle_title_too_long: "Prayer Circle title cannot exceed 180 characters.",
   prayer_circle_body_too_long: "Prayer Circle body is too long.",
@@ -88,7 +85,6 @@ const editErrorMessages: Record<string, string> = {
 
 const editNoticeMessages: Record<string, string> = {
   news_updated: "News item updated.",
-  prayer_request_updated: "Prayer request updated.",
   prayer_circle_updated: "Prayer Circle post updated.",
   praise_updated: "Praise post updated.",
   encouragement_updated: "Encouragement post updated.",
@@ -114,10 +110,6 @@ function toLocalDateTimeInputValue(value: string) {
 function getDefaultReturnTo(contentType: string) {
   if (contentType === "news") {
     return "/";
-  }
-
-  if (contentType === "prayer-requests") {
-    return "/prayer-requests";
   }
 
   if (contentType === "prayer-circle") {
@@ -267,65 +259,6 @@ export default async function EditContentPage({ params, searchParams }: EditCont
 
               <button className="button primary" type="submit">
                 Save News Changes
-              </button>
-            </form>
-          </section>
-        ) : null}
-
-        {data.contentType === "prayer-requests" ? (
-          <section className="panel">
-            <h2>Edit Prayer Request</h2>
-            <form className="auth-form" action="/api/admin/content/edit" method="post">
-              <input type="hidden" name="contentType" value={data.contentType} />
-              <input type="hidden" name="itemId" value={data.itemId} />
-              <input type="hidden" name="redirectTo" value={currentEditPath} />
-
-              <label className="auth-label" htmlFor="prayer-request-display-name">
-                Display Name (Optional)
-              </label>
-              <input
-                className="auth-input"
-                id="prayer-request-display-name"
-                name="displayName"
-                type="text"
-                maxLength={160}
-                defaultValue={data.displayName ?? ""}
-              />
-
-              <label className="auth-checkbox">
-                <input defaultChecked={data.isAnonymous} name="isAnonymous" type="checkbox" />
-                Keep this request anonymous
-              </label>
-
-              <label className="auth-label" htmlFor="prayer-request-status">
-                Status
-              </label>
-              <select
-                className="auth-input"
-                id="prayer-request-status"
-                name="status"
-                defaultValue={data.status}
-              >
-                <option value="open">Open</option>
-                <option value="answered">Answered</option>
-                <option value="archived">Archived</option>
-              </select>
-
-              <label className="auth-label" htmlFor="prayer-request-text">
-                Request Text
-              </label>
-              <textarea
-                className="auth-input auth-textarea"
-                id="prayer-request-text"
-                name="requestText"
-                rows={6}
-                maxLength={4000}
-                defaultValue={data.requestText}
-                required
-              />
-
-              <button className="button primary" type="submit">
-                Save Prayer Request Changes
               </button>
             </form>
           </section>

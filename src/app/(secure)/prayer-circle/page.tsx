@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PrayerCircleReactionToggle } from "@/components/prayer-circle-reaction-toggle";
 import { ScriptureParagraphs } from "@/components/scripture-paragraphs";
 import { SiteHeader } from "@/components/site-header";
 import { getAdminDeleteHref, getAdminEditHref } from "@/lib/admin-content";
@@ -28,7 +29,7 @@ const prayerCircleErrorMessages: Record<string, string> = {
 
 const prayerCircleNoticeMessages: Record<string, string> = {
   prayer_circle_marked: "Thank you. Your participation in prayer has been recorded.",
-  prayer_circle_already_marked: "You already marked participation for this prayer focus.",
+  prayer_circle_unmarked: "Your prayer participation mark was removed.",
 };
 
 function formatDate(value: string) {
@@ -59,12 +60,12 @@ export default async function PrayerCirclePage({ searchParams }: PrayerCirclePag
         <section className="panel">
           <h1>Prayer Circle</h1>
           <p className="muted">
-            Leadership can post active prayer focuses, and members can mark when they have prayed.
+            Leadership can post active prayer requests, and members can mark when they have prayed.
           </p>
         </section>
 
         <section className="panel">
-          <h2>Prayer Focus Feed</h2>
+          <h2>Prayer Feed</h2>
           {posts === null ? (
             <p className="muted">
               Database not configured yet. Set `DATABASE_URL` to view prayer focus posts.
@@ -74,14 +75,33 @@ export default async function PrayerCirclePage({ searchParams }: PrayerCirclePag
           ) : (
             <ul className="inline-list">
               {posts.map((post) => (
-                <li key={post.id}>
-                  <h3>{post.title}</h3>
-                  <div className="muted">
-                    Posted by {post.authorName} on {formatDate(post.publishedAt)}
-                  </div>
-                  <div className="muted">
-                    Brothers marked in prayer: {post.reactionCount}
-                    {post.hasReacted ? " - You have already marked this." : ""}
+                <li className="post-card" key={post.id}>
+                  <div className="post-head-row">
+                    <h3>{post.title}</h3>
+                    {isAdmin ? (
+                      <div className="post-admin-actions">
+                        <Link
+                          className="button secondary compact"
+                          href={getAdminEditHref({
+                            contentType: "prayer-circle",
+                            itemId: post.id,
+                            returnTo: "/prayer-circle",
+                          })}
+                        >
+                          Edit
+                        </Link>
+                        <Link
+                          className="button danger compact"
+                          href={getAdminDeleteHref({
+                            contentType: "prayer-circle",
+                            itemId: post.id,
+                            returnTo: "/prayer-circle",
+                          })}
+                        >
+                          Delete
+                        </Link>
+                      </div>
+                    ) : null}
                   </div>
 
                   <ScriptureParagraphs
@@ -90,40 +110,17 @@ export default async function PrayerCirclePage({ searchParams }: PrayerCirclePag
                     paragraphClassName="text-block-paragraph"
                   />
 
-                  {isAdmin ? (
-                    <div className="action-row">
-                      <Link
-                        className="button secondary"
-                        href={getAdminEditHref({
-                          contentType: "prayer-circle",
-                          itemId: post.id,
-                          returnTo: "/prayer-circle",
-                        })}
-                      >
-                        Edit Post
-                      </Link>
-                      <Link
-                        className="button danger"
-                        href={getAdminDeleteHref({
-                          contentType: "prayer-circle",
-                          itemId: post.id,
-                          returnTo: "/prayer-circle",
-                        })}
-                      >
-                        Delete Post
-                      </Link>
-                    </div>
-                  ) : null}
+                  <div className="muted">
+                    Posted by {post.authorName} on {formatDate(post.publishedAt)}
+                  </div>
 
-                  <form className="auth-form" action="/api/prayer-circle/react" method="post">
-                    <input type="hidden" name="postId" value={post.id} />
-                    <button
-                      className={post.hasReacted ? "button secondary" : "button primary"}
-                      type="submit"
-                    >
-                      {post.hasReacted ? "Participation Marked" : "I Prayed"}
-                    </button>
-                  </form>
+                  <div className="post-footer">
+                    <PrayerCircleReactionToggle
+                      initialHasReacted={post.hasReacted}
+                      initialReactionCount={post.reactionCount}
+                      postId={post.id}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>

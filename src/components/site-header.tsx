@@ -28,7 +28,6 @@ const memberNavItems: NavItem[] = [
     items: [
       { href: "/calendar", label: "Calendar" },
       { href: "/birthdays-anniversaries", label: "Birthdays & Anniversaries" },
-      { href: "/upcoming-events", label: "Upcoming Events" },
     ],
   },
   { type: "link", href: "/contact", label: "Contact" },

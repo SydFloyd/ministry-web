@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PraiseReactionToggle } from "@/components/praise-reaction-toggle";
 import { ScriptureParagraphs } from "@/components/scripture-paragraphs";
 import { SiteHeader } from "@/components/site-header";
 import { getAdminDeleteHref, getAdminEditHref } from "@/lib/admin-content";
@@ -28,6 +29,7 @@ const praiseErrorMessages: Record<string, string> = {
 
 const praiseNoticeMessages: Record<string, string> = {
   praise_marked: "Thank you. Your praise participation has been recorded.",
+  praise_unmarked: "Your praise participation mark was removed.",
   praise_already_marked: "You already marked participation for this praise report.",
 };
 
@@ -74,14 +76,33 @@ export default async function PraisePage({ searchParams }: PraisePageProps) {
           ) : (
             <ul className="inline-list">
               {posts.map((post) => (
-                <li key={post.id}>
-                  <h3>{post.title}</h3>
-                  <div className="muted">
-                    Posted by {post.authorName} on {formatDate(post.publishedAt)}
-                  </div>
-                  <div className="muted">
-                    Members praising with this post: {post.reactionCount}
-                    {post.hasReacted ? " - You have already marked this." : ""}
+                <li className="post-card" key={post.id}>
+                  <div className="post-head-row">
+                    <h3>{post.title}</h3>
+                    {isAdmin ? (
+                      <div className="post-admin-actions">
+                        <Link
+                          className="button secondary compact"
+                          href={getAdminEditHref({
+                            contentType: "praise",
+                            itemId: post.id,
+                            returnTo: "/praise",
+                          })}
+                        >
+                          Edit
+                        </Link>
+                        <Link
+                          className="button danger compact"
+                          href={getAdminDeleteHref({
+                            contentType: "praise",
+                            itemId: post.id,
+                            returnTo: "/praise",
+                          })}
+                        >
+                          Delete
+                        </Link>
+                      </div>
+                    ) : null}
                   </div>
 
                   <ScriptureParagraphs
@@ -90,40 +111,17 @@ export default async function PraisePage({ searchParams }: PraisePageProps) {
                     paragraphClassName="text-block-paragraph"
                   />
 
-                  {isAdmin ? (
-                    <div className="action-row">
-                      <Link
-                        className="button secondary"
-                        href={getAdminEditHref({
-                          contentType: "praise",
-                          itemId: post.id,
-                          returnTo: "/praise",
-                        })}
-                      >
-                        Edit Post
-                      </Link>
-                      <Link
-                        className="button danger"
-                        href={getAdminDeleteHref({
-                          contentType: "praise",
-                          itemId: post.id,
-                          returnTo: "/praise",
-                        })}
-                      >
-                        Delete Post
-                      </Link>
-                    </div>
-                  ) : null}
+                  <div className="muted">
+                    Posted by {post.authorName} on {formatDate(post.publishedAt)}
+                  </div>
 
-                  <form className="auth-form" action="/api/praise/react" method="post">
-                    <input type="hidden" name="postId" value={post.id} />
-                    <button
-                      className={post.hasReacted ? "button secondary" : "button primary"}
-                      type="submit"
-                    >
-                      {post.hasReacted ? "Participation Marked" : "I Praised God"}
-                    </button>
-                  </form>
+                  <div className="post-footer">
+                    <PraiseReactionToggle
+                      initialHasReacted={post.hasReacted}
+                      initialReactionCount={post.reactionCount}
+                      postId={post.id}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>

@@ -348,6 +348,13 @@ h3 {
   box-shadow: 0 12px 24px rgb(54 15 9 / 0.28);
 }
 
+.button.compact {
+  width: auto;
+  padding: 0.33rem 0.72rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+}
+
 .panel {
   border: 1px solid var(--border);
   border-radius: 1rem;
@@ -472,6 +479,114 @@ h3 {
 .status-future {
   color: #32414d;
   background: #dce7f0;
+}
+
+.post-card {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.post-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.post-head-row h3 {
+  margin: 0;
+}
+
+.post-admin-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  margin-left: auto;
+}
+
+.post-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.2rem;
+}
+
+.post-reaction-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.reaction-toggle-button {
+  width: auto;
+  height: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--ink-soft);
+  transition: transform 0.15s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.reaction-toggle-button:hover {
+  transform: translateY(-1px);
+}
+
+.reaction-toggle-button.is-idle {
+  color: color-mix(in srgb, var(--ink-soft) 90%, var(--olive));
+}
+
+.reaction-toggle-button.is-active {
+  color: color-mix(in srgb, var(--bronze) 85%, #7e4f23);
+}
+
+.reaction-toggle-button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.reaction-toggle-button:disabled:hover {
+  transform: none;
+}
+
+.prayer-toggle-icon {
+  width: 2.2rem;
+  height: 2.2rem;
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask-image: url("/images/praying_hands_by_edgar.svg");
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  mask-image: url("/images/praying_hands_by_edgar.svg");
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.praise-toggle-icon {
+  width: 2.2rem;
+  height: 2.2rem;
+  display: inline-block;
+}
+
+.reaction-toggle-count {
+  min-width: 1.2rem;
+  color: var(--ink-soft);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.reaction-toggle-error {
+  color: #9b3f2a;
+  font-size: 0.77rem;
+  font-weight: 600;
 }
 
 .scripture-link {
@@ -621,6 +736,103 @@ h3 {
 
 .text-block-paragraph {
   white-space: pre-line;
+}
+
+.calendar-toolbar {
+  margin-top: 0.9rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.calendar-nav {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.calendar-picker {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.calendar-picker .auth-input {
+  min-width: 8rem;
+  width: auto;
+}
+
+.calendar-grid-wrap {
+  margin-top: 0.9rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.calendar-grid {
+  min-width: 720px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.calendar-grid-head {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  font-weight: 700;
+  text-align: center;
+}
+
+.calendar-day {
+  min-height: 8.6rem;
+  border: 1px solid color-mix(in srgb, var(--border) 84%, white);
+  border-radius: 0.75rem;
+  padding: 0.45rem;
+  background: color-mix(in srgb, var(--surface) 94%, white);
+}
+
+.calendar-day.is-empty {
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+}
+
+.calendar-day-number {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.calendar-event-list {
+  list-style: none;
+  display: grid;
+  gap: 0.26rem;
+  margin-top: 0.35rem;
+}
+
+.calendar-event-item {
+  font-size: 0.78rem;
+  line-height: 1.28;
+  border-left: 2px solid color-mix(in srgb, var(--bronze) 60%, transparent);
+  padding-left: 0.35rem;
+}
+
+.calendar-event-time {
+  margin-right: 0.25rem;
+  font-weight: 700;
+}
+
+.calendar-event-overflow {
+  margin-top: 0.3rem;
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+}
+
+.upcoming-block {
+  margin-top: 0.95rem;
+  display: grid;
+  gap: 1rem;
 }
 
 .trivia-bar {

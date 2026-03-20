@@ -5,7 +5,6 @@ type NumericValue = number | string;
 
 export const adminDeletableContentTypes = [
   "news",
-  "prayer-requests",
   "prayer-circle",
   "praise",
   "encouragement-wall",
@@ -24,8 +23,6 @@ export type AdminDeletePreview = {
   summary: string | null;
 };
 
-export type AdminPrayerRequestStatus = "open" | "answered" | "archived";
-
 export type AdminEditContentData =
   | {
       contentType: "news";
@@ -34,14 +31,6 @@ export type AdminEditContentData =
       summary: string | null;
       body: string;
       isPublished: boolean;
-    }
-  | {
-      contentType: "prayer-requests";
-      itemId: number;
-      displayName: string | null;
-      isAnonymous: boolean;
-      requestText: string;
-      status: AdminPrayerRequestStatus;
     }
   | {
       contentType: "prayer-circle";
@@ -114,14 +103,6 @@ export type AdminUpdateContentInput =
       summary: string | null;
       body: string;
       isPublished: boolean;
-    }
-  | {
-      contentType: "prayer-requests";
-      itemId: number;
-      displayName: string | null;
-      isAnonymous: boolean;
-      requestText: string;
-      status: AdminPrayerRequestStatus;
     }
   | {
       contentType: "prayer-circle";
@@ -197,10 +178,6 @@ function previewSnippet(value: string | null, maxLength = 220) {
   return `${compact.slice(0, maxLength - 1)}...`;
 }
 
-function isAdminPrayerRequestStatus(value: string): value is AdminPrayerRequestStatus {
-  return value === "open" || value === "answered" || value === "archived";
-}
-
 function parseJsonStringArray(value: unknown) {
   if (Array.isArray(value)) {
     return value
@@ -234,8 +211,6 @@ export function getAdminDeletableContentLabel(contentType: AdminDeletableContent
   switch (contentType) {
     case "news":
       return "News Item";
-    case "prayer-requests":
-      return "Prayer Request";
     case "prayer-circle":
       return "Prayer Circle Post";
     case "praise":
@@ -321,41 +296,6 @@ export async function getAdminDeletePreview(
       label: getAdminDeletableContentLabel(contentType),
       title: row.title,
       summary: previewSnippet(row.summary ?? row.body),
-    };
-  }
-
-  if (contentType === "prayer-requests") {
-    const rows = await sql<
-      {
-        id: NumericValue;
-        display_name: string | null;
-        is_anonymous: boolean;
-        request_text: string;
-      }[]
-    >`
-      select
-        id,
-        display_name,
-        is_anonymous,
-        request_text
-      from prayer_requests
-      where id = ${itemId}
-      limit 1
-    `;
-
-    const row = rows[0];
-    if (!row) {
-      return null;
-    }
-
-    return {
-      contentType,
-      itemId: toNumber(row.id),
-      label: getAdminDeletableContentLabel(contentType),
-      title: row.is_anonymous
-        ? "Anonymous Prayer Request"
-        : `Prayer Request: ${row.display_name ?? "Brother in Christ"}`,
-      summary: previewSnippet(row.request_text),
     };
   }
 
@@ -570,42 +510,6 @@ export async function getAdminEditContentData(
       summary: row.summary,
       body: row.body,
       isPublished: Boolean(row.is_published),
-    };
-  }
-
-  if (contentType === "prayer-requests") {
-    const rows = await sql<
-      {
-        id: NumericValue;
-        display_name: string | null;
-        is_anonymous: boolean;
-        request_text: string;
-        status: string;
-      }[]
-    >`
-      select
-        id,
-        display_name,
-        is_anonymous,
-        request_text,
-        status
-      from prayer_requests
-      where id = ${itemId}
-      limit 1
-    `;
-
-    const row = rows[0];
-    if (!row || !isAdminPrayerRequestStatus(row.status)) {
-      return null;
-    }
-
-    return {
-      contentType,
-      itemId: toNumber(row.id),
-      displayName: row.display_name,
-      isAnonymous: Boolean(row.is_anonymous),
-      requestText: row.request_text,
-      status: row.status,
     };
   }
 
@@ -890,15 +794,6 @@ export async function deleteAdminContentByType(
     return rows.length > 0;
   }
 
-  if (contentType === "prayer-requests") {
-    const rows = await sql<{ id: NumericValue }[]>`
-      delete from prayer_requests
-      where id = ${itemId}
-      returning id
-    `;
-    return rows.length > 0;
-  }
-
   if (contentType === "prayer-circle") {
     const rows = await sql<{ id: NumericValue }[]>`
       delete from prayer_circle_posts
@@ -985,21 +880,6 @@ export async function updateAdminContentByType(input: AdminUpdateContentInput) {
           where id = ${input.itemId}
           returning id
         `;
-
-    return rows.length > 0;
-  }
-
-  if (input.contentType === "prayer-requests") {
-    const rows = await sql<{ id: NumericValue }[]>`
-      update prayer_requests
-      set
-        display_name = ${input.displayName},
-        is_anonymous = ${input.isAnonymous},
-        request_text = ${input.requestText},
-        status = ${input.status}
-      where id = ${input.itemId}
-      returning id
-    `;
 
     return rows.length > 0;
   }

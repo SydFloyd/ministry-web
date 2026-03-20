@@ -27,7 +27,7 @@ const prayerNoticeMessages: Record<string, string> = {
 };
 
 export default async function PrayerRequestsPage({ searchParams }: PrayerRequestsPageProps) {
-  const session = await requireApprovedSession();
+  await requireApprovedSession();
   const params = await searchParams;
   const errorMessage = params.error ? prayerErrorMessages[params.error] : null;
   const noticeMessage = params.notice ? prayerNoticeMessages[params.notice] : null;
@@ -45,10 +45,9 @@ export default async function PrayerRequestsPage({ searchParams }: PrayerRequest
         <section className="panel">
           <h1>Prayer Requests</h1>
           <p className="muted">
-            Share your request with ministry leadership. Requests are private by default and are
+            Share your request with ministry leadership. Requests are private and are
             not shown to other members unless leadership publishes a prayer post.
           </p>
-          <p className="muted">Signed in as {session.fullName ?? session.email}.</p>
 
           <form className="auth-form" action="/api/prayer-requests/create" method="post">
             <label className="auth-label" htmlFor="prayer-request-text">

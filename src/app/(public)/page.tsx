@@ -8,18 +8,6 @@ import { readSessionFromCookies } from "@/lib/auth/session";
 import { mvpFeatures } from "@/lib/ministry-features";
 import { listPublishedNews } from "@/lib/news";
 
-const memberComponentLinks = [
-  { href: "/prayer-requests", label: "Prayer Requests" },
-  { href: "/prayer-circle", label: "Prayer Circle" },
-  { href: "/praise", label: "Praise" },
-  { href: "/bible-trivia", label: "Bible Trivia" },
-  { href: "/encouragement-wall", label: "Encouragement Wall" },
-  { href: "/calendar", label: "Calendar" },
-  { href: "/birthdays-anniversaries", label: "Birthdays & Anniversaries" },
-  { href: "/upcoming-events", label: "Upcoming Events" },
-  { href: "/contact", label: "Contact" },
-];
-
 export default async function HomePage() {
   const session = await readSessionFromCookies();
   const isApprovedMember = session?.approvalStatus === "approved";
@@ -70,20 +58,6 @@ export default async function HomePage() {
                 Go To Admin
               </Link>
             ) : null}
-          </div>
-        </section>
-
-        <section className="panel">
-          <h2>Ministry Components</h2>
-          <p className="muted">
-            Use the header nav or jump directly to a component from here.
-          </p>
-          <div className="action-row">
-            {memberComponentLinks.map((link) => (
-              <Link key={link.href} className="button secondary" href={link.href}>
-                {link.label}
-              </Link>
-            ))}
           </div>
         </section>
 

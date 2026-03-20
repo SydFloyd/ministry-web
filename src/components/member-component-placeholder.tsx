@@ -24,7 +24,6 @@ export async function MemberComponentPlaceholder({
           <p className="eyebrow">Members Only</p>
           <h1>{title}</h1>
           <p className="lead">{summary}</p>
-          <p className="muted">Signed in as {session.fullName ?? session.email}.</p>
           <div className="action-row">
             <Link className="button primary" href="/">
               Back to Member Home

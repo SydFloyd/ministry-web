@@ -181,7 +181,7 @@ export default async function CreateContentPage({
   params,
   searchParams,
 }: CreateContentPageProps) {
-  const session = await requireAdminSession();
+  await requireAdminSession();
   const { contentType } = await params;
   const config = contentTypeConfigs[contentType];
   if (!config) {
@@ -207,7 +207,6 @@ export default async function CreateContentPage({
           <h1>{config.title}</h1>
           <p className="lead">{config.summary}</p>
           <p className="muted">Status: {config.statusLabel}</p>
-          <p className="muted">Signed in as {session.fullName ?? session.email}.</p>
           <div className="action-row">
             <Link className="button secondary" href="/admin">
               Back to Admin Dashboard

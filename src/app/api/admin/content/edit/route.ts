@@ -19,7 +19,6 @@ import { isMinistryEventCategory } from "@/lib/ministry-events";
 const MAX_TITLE_LENGTH = 180;
 const MAX_SUMMARY_LENGTH = 320;
 const MAX_BODY_LENGTH = 5000;
-const MAX_PRAYER_REQUEST_LENGTH = 4000;
 const MAX_POLL_QUESTION_LENGTH = 280;
 const MAX_POLL_OPTION_LENGTH = 120;
 const MAX_POLL_OPTIONS = 6;
@@ -29,13 +28,6 @@ const MIN_QUESTIONS = 1;
 const MAX_PROMPT_LENGTH = 600;
 const MAX_ANSWER_LENGTH = 180;
 const MAX_ANSWERS_PER_QUESTION = 20;
-const prayerRequestStatuses = ["open", "answered", "archived"] as const;
-
-type PrayerRequestStatus = (typeof prayerRequestStatuses)[number];
-
-function isPrayerRequestStatus(value: string): value is PrayerRequestStatus {
-  return (prayerRequestStatuses as readonly string[]).includes(value);
-}
 
 function isCelebrationType(value: string): value is "birthday" | "anniversary" {
   return value === "birthday" || value === "anniversary";
@@ -224,44 +216,6 @@ export async function POST(request: NextRequest) {
       }
 
       return redirectToAdmin(request, "notice", "news_updated", redirectTo);
-    }
-
-    if (contentTypeInput === "prayer-requests") {
-      const displayNameInput = String(formData.get("displayName") ?? "").trim();
-      const isAnonymous = String(formData.get("isAnonymous") ?? "") === "on";
-      const requestText = String(formData.get("requestText") ?? "").trim();
-      const status = String(formData.get("status") ?? "")
-        .trim()
-        .toLowerCase();
-
-      if (!requestText) {
-        return redirectToAdmin(request, "error", "prayer_missing_text", redirectTo);
-      }
-
-      if (requestText.length > MAX_PRAYER_REQUEST_LENGTH) {
-        return redirectToAdmin(request, "error", "prayer_too_long", redirectTo);
-      }
-
-      if (!isPrayerRequestStatus(status)) {
-        return redirectToAdmin(request, "error", "prayer_invalid_status", redirectTo);
-      }
-
-      const displayName = isAnonymous ? null : displayNameInput || null;
-
-      const updated = await updateAdminContentByType({
-        contentType: "prayer-requests",
-        itemId,
-        displayName,
-        isAnonymous,
-        requestText,
-        status,
-      });
-
-      if (!updated) {
-        return redirectToAdmin(request, "error", "edit_item_not_found", redirectTo);
-      }
-
-      return redirectToAdmin(request, "notice", "prayer_request_updated", redirectTo);
     }
 
     if (contentTypeInput === "prayer-circle") {

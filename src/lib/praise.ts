@@ -29,7 +29,7 @@ export type PraisePost = {
   hasReacted: boolean;
 };
 
-export type PraiseReactionResult = "added" | "already_marked" | "post_not_found";
+export type PraiseReactionResult = "added" | "removed" | "post_not_found";
 
 function toNumber(value: NumericValue) {
   if (typeof value === "number") {
@@ -73,36 +73,13 @@ export async function createPraisePost(input: {
   return toNumber(rows[0].id);
 }
 
-export async function markPraiseReaction(input: {
+export async function togglePraiseReaction(input: {
   postId: number;
   memberId: string;
 }): Promise<PraiseReactionResult> {
   const sql = getSqlClient();
   if (!sql) {
     throw new Error("DATABASE_UNAVAILABLE");
-  }
-
-  const inserted = await sql<{ id: NumericValue }[]>`
-    insert into praise_reactions (
-      post_id,
-      member_id
-    )
-    select
-      ${input.postId},
-      ${input.memberId}
-    where exists (
-      select 1
-      from praise_posts
-      where id = ${input.postId}
-        and published_at is not null
-    )
-    on conflict (post_id, member_id)
-    do nothing
-    returning id
-  `;
-
-  if (inserted.length > 0) {
-    return "added";
   }
 
   const postExists = await sql<{ id: NumericValue }[]>`
@@ -113,7 +90,35 @@ export async function markPraiseReaction(input: {
     limit 1
   `;
 
-  return postExists.length > 0 ? "already_marked" : "post_not_found";
+  if (postExists.length === 0) {
+    return "post_not_found";
+  }
+
+  const deleted = await sql<{ id: NumericValue }[]>`
+    delete from praise_reactions
+    where post_id = ${input.postId}
+      and member_id = ${input.memberId}
+    returning id
+  `;
+
+  if (deleted.length > 0) {
+    return "removed";
+  }
+
+  await sql`
+    insert into praise_reactions (
+      post_id,
+      member_id
+    )
+    values (
+      ${input.postId},
+      ${input.memberId}
+    )
+    on conflict (post_id, member_id)
+    do nothing
+  `;
+
+  return "added";
 }
 
 export async function listPublishedPraisePosts(memberId: string, limit = 50) {
