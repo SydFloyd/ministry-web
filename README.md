@@ -72,9 +72,22 @@ Minimum local setup:
 
 - set `DATABASE_URL` to enable auth and content data
 - set `AUTH_SESSION_SECRET` with at least 32 characters
+- set branding/contact vars for your organization:
+  - `NEXT_PUBLIC_SITE_NAME`
+  - `NEXT_PUBLIC_SITE_SHORT_NAME`
+  - `NEXT_PUBLIC_SITE_TAGLINE`
+  - `NEXT_PUBLIC_SITE_LOGO_PATH`
+  - `NEXT_PUBLIC_SITE_LOGO_ALT`
+  - `NEXT_PUBLIC_SITE_METADATA_BASE_URL`
+  - `SITE_CONTACT_INFO_EMAIL`
+  - `SITE_CONTACT_DEVELOPERS_EMAIL`
 - optional: set `KJV_API_BASE_URL` (defaults to `https://bible-api.com`)
 - optional: set `INITIAL_ADMIN_EMAIL` for first admin bootstrap
 - optional: set `PROTECTED_ADMIN_EMAIL` to prevent demotion of a protected admin account
+
+To persist those branding values in the database after `db:init`, run:
+
+- `npm run site:sync-settings`
 
 ## Database Schema
 
@@ -109,6 +122,7 @@ For long-term transfer to ministry ownership, see:
 - `docs/ARCHITECTURE.md`
 - `docs/HANDOFF.md`
 - `docs/ROADMAP.md`
+- `docs/NEW_CLIENT_CHECKLIST.md`
 
 ## Helpful Commands
 
@@ -118,3 +132,4 @@ For long-term transfer to ministry ownership, see:
 - `npm run check` lint + build
 - `npm run db:init` apply `db/schema.sql` to current `DATABASE_URL`
 - `npm run admin:promote -- leader@example.org` promote an existing member to approved admin
+- `npm run site:sync-settings` sync branding/contact env values into `site_settings`

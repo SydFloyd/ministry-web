@@ -3,6 +3,7 @@ import { ScriptureParagraphs } from "@/components/scripture-paragraphs";
 import { SiteHeader } from "@/components/site-header";
 import { requireApprovedSession } from "@/lib/auth/guards";
 import { listContactMessagesForMember } from "@/lib/contact-messages";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -44,7 +45,10 @@ function formatStatus(value: string) {
 export default async function ContactPage({ searchParams }: ContactPageProps) {
   const session = await requireApprovedSession();
   const params = await searchParams;
-  const messages = await listContactMessagesForMember(session.memberId, 40);
+  const [messages, siteSettings] = await Promise.all([
+    listContactMessagesForMember(session.memberId, 40),
+    getSiteSettings(),
+  ]);
   const errorMessage = params.error ? contactErrorMessages[params.error] : null;
   const noticeMessage = params.notice ? contactNoticeMessages[params.notice] : null;
 
@@ -62,11 +66,13 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           <h1>Contact Emails</h1>
           <p className="muted">
             General ministry info:{" "}
-            <a href="mailto:info@anointedmen.org">info@anointedmen.org</a>
+            <a href={`mailto:${siteSettings.contactInfoEmail}`}>{siteSettings.contactInfoEmail}</a>
           </p>
           <p className="muted">
             Report platform bugs:{" "}
-            <a href="mailto:developers@anointedmen.org">developers@anointedmen.org</a>
+            <a href={`mailto:${siteSettings.contactDevelopersEmail}`}>
+              {siteSettings.contactDevelopersEmail}
+            </a>
           </p>
         </section>
 

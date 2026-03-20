@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { readSessionFromCookies } from "@/lib/auth/session";
+import { getSiteSettings } from "@/lib/site-settings";
 import { SiteHeaderNav, type NavItem } from "@/components/site-header-nav";
 
 const memberNavItems: NavItem[] = [
@@ -34,7 +35,7 @@ const memberNavItems: NavItem[] = [
 ];
 
 export async function SiteHeader() {
-  const session = await readSessionFromCookies();
+  const [session, siteSettings] = await Promise.all([readSessionFromCookies(), getSiteSettings()]);
   const isApprovedMember = session?.approvalStatus === "approved";
   const isAdmin = isApprovedMember && session?.role === "admin";
 
@@ -57,18 +58,18 @@ export async function SiteHeader() {
   return (
     <header className="site-header">
       <div className="brand">
-        <Link className="brand-home" href="/" aria-label="Anointed Men home">
+        <Link className="brand-home" href="/" aria-label={`${siteSettings.siteShortName} home`}>
           <Image
             className="brand-logo"
-            src="/images/logo_big.png"
-            alt="Anointed Men logo"
+            src={siteSettings.logoPath}
+            alt={siteSettings.logoAlt}
             width={64}
             height={64}
             priority
           />
           <div className="brand-text">
-            <span className="brand-title">Anointed Men</span>
-            <span className="brand-subtitle">Building men who stand in Christ</span>
+            <span className="brand-title">{siteSettings.siteShortName}</span>
+            <span className="brand-subtitle">{siteSettings.siteTagline}</span>
           </div>
         </Link>
       </div>

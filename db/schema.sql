@@ -16,6 +16,21 @@ create table if not exists members (
 alter table if exists members
   add column if not exists birth_date date;
 
+create table if not exists site_settings (
+  singleton_key boolean primary key default true check (singleton_key = true),
+  site_name text not null,
+  site_short_name text not null,
+  site_tagline text not null,
+  logo_path text not null,
+  logo_alt text not null,
+  metadata_base_url text not null,
+  contact_info_email text not null,
+  contact_developers_email text not null,
+  updated_by uuid references members(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists member_credentials (
   member_id uuid primary key references members(id) on delete cascade,
   password_hash text not null,

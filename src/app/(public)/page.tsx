@@ -8,6 +8,7 @@ import { listRecentTriviaPosts } from "@/lib/bible-trivia";
 import { listUpcomingEventsForMembers } from "@/lib/ministry-events";
 import { listPublishedNews } from "@/lib/news";
 import { listPublishedPrayerCirclePosts } from "@/lib/prayer-circle";
+import { getSiteSettings } from "@/lib/site-settings";
 
 const HOME_UPCOMING_EVENTS_LIMIT = 5;
 const HOME_PRAYER_FEED_LIMIT = 5;
@@ -70,7 +71,7 @@ function formatDate(value: string) {
 }
 
 export default async function HomePage() {
-  const session = await readSessionFromCookies();
+  const [session, siteSettings] = await Promise.all([readSessionFromCookies(), getSiteSettings()]);
   const isApprovedMember = session?.approvalStatus === "approved";
   const isAdmin = session?.approvalStatus === "approved" && session.role === "admin";
 
@@ -81,7 +82,7 @@ export default async function HomePage() {
 
         <main className="content-shell narrow">
           <section className="hero">
-            <p className="eyebrow">Anointed Men Ministries</p>
+            <p className="eyebrow">{siteSettings.siteName}</p>
             <h1>A private ministry space for prayer, Scripture, and fellowship.</h1>
             <p className="lead">
               <ScriptureText text="Behold, how good and pleasant it is when brothers dwell in unity in Psalm 133:1." />

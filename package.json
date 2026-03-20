@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "check": "npm run lint && npm run build",
     "db:init": "node scripts/db-init.mjs",
-    "admin:promote": "node scripts/promote-admin.mjs"
+    "admin:promote": "node scripts/promote-admin.mjs",
+    "site:sync-settings": "node scripts/site-settings-sync.mjs"
   },
   "dependencies": {
     "jose": "^6.1.2",
