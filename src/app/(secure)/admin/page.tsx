@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { OpenContactMessagesPanel } from "@/components/admin/open-contact-messages-panel";
 import { ScriptureParagraphs } from "@/components/scripture-paragraphs";
 import { SiteHeader } from "@/components/site-header";
 import { getAdminDeleteHref, getAdminEditHref } from "@/lib/admin-content";
@@ -234,35 +235,15 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         <section className="panel panel-secondary">
           <p className="panel-kicker">Moderation</p>
           <h2>Open Contact Messages</h2>
+          <div className="action-row">
+            <Link className="button secondary" href="/admin/contact?status=all">
+              View Contact History
+            </Link>
+          </div>
           {openContactMessages === null ? (
             <p className="muted">Database not configured yet.</p>
-          ) : openContactMessages.length === 0 ? (
-            <p className="muted">No open contact messages.</p>
           ) : (
-            <ul className="inline-list">
-              {openContactMessages.map((message) => (
-                <li key={message.id}>
-                  <strong>{message.subject}</strong>
-                  <div className="muted">
-                    {message.senderName} ({message.senderEmail})
-                  </div>
-                  <div className="muted">Category: {message.category}</div>
-                  <div className="muted">Submitted: {formatDate(message.createdAt)}</div>
-                  <ScriptureParagraphs
-                    text={message.messageText}
-                    className="text-block"
-                    paragraphClassName="text-block-paragraph"
-                  />
-                  <div className="action-row">
-                    <form action={`/api/admin/contact/${message.id}/resolve`} method="post">
-                      <button className="button primary" type="submit">
-                        Mark Resolved
-                      </button>
-                    </form>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <OpenContactMessagesPanel initialMessages={openContactMessages} />
           )}
         </section>
 

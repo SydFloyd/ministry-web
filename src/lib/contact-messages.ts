@@ -174,6 +174,60 @@ export async function listOpenContactMessagesForAdmin(limit = 120) {
     .filter((row): row is ContactMessage => row !== null);
 }
 
+export async function listContactMessagesForAdmin(
+  limit = 200,
+  status: ContactMessageStatus | "all" = "all",
+) {
+  const sql = getSqlClient();
+  if (!sql) {
+    return null;
+  }
+
+  const normalizedStatus =
+    status === "open" || status === "resolved" ? status : "all";
+  const normalizedLimit = normalizeLimit(limit, 600);
+
+  const rows =
+    normalizedStatus === "all"
+      ? await sql<ContactMessageRow[]>`
+          select
+            id,
+            member_id,
+            sender_name,
+            sender_email,
+            category,
+            subject,
+            message_text,
+            status,
+            resolved_at,
+            created_at
+          from contact_messages
+          order by created_at desc
+          limit ${normalizedLimit}
+        `
+      : await sql<ContactMessageRow[]>`
+          select
+            id,
+            member_id,
+            sender_name,
+            sender_email,
+            category,
+            subject,
+            message_text,
+            status,
+            resolved_at,
+            created_at
+          from contact_messages
+          where status = ${normalizedStatus}
+          order by created_at desc
+          limit ${normalizedLimit}
+        `;
+
+  return rows
+    .map(mapContactMessageRow)
+    .filter((row): row is ContactMessage => row !== null);
+}
+
 export async function markContactMessageResolved(input: {
   messageId: number;
   resolvedByMemberId: string;
