@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BibleTriviaComposerForm } from "@/components/admin/bible-trivia-composer-form";
 import { SiteHeader } from "@/components/site-header";
 import { requireAdminSession } from "@/lib/auth/guards";
 
@@ -44,12 +45,13 @@ const contentTypeConfigs: Record<string, ContentTypeConfig> = {
   },
   "bible-trivia": {
     title: "Create Bible Trivia",
-    summary: "Scaffold the weekly five-question Bible trivia workflow.",
-    statusLabel: "Scaffold only",
+    summary: "Publish Bible trivia with text, number, and book-of-the-Bible answers.",
+    statusLabel: "Live composer",
     buildNotes: [
-      "Weekly schedule with one published trivia set.",
-      "Five question prompts with multiple-choice answers.",
-      "Submission and correct-answer analytics.",
+      "Start with one question and add/remove up to 10 questions.",
+      "Each question supports text, number, or book-of-the-Bible answers.",
+      "Accepted answer variants are supported for each question.",
+      "Member submissions are scored in place with running success-rate bars.",
     ],
   },
   "encouragement-wall": {
@@ -106,6 +108,22 @@ const composerErrorMessages: Record<string, string> = {
   encouragement_poll_missing_question:
     "If you include poll options, you must include a poll question.",
   encouragement_create_failed: "Failed to publish Encouragement post.",
+  trivia_missing_title: "Trivia title is required.",
+  trivia_title_too_long: "Trivia title cannot exceed 180 characters.",
+  trivia_summary_too_long: "Trivia summary cannot exceed 320 characters.",
+  trivia_questions_required: "Please provide at least one trivia question.",
+  trivia_too_many_questions: "Trivia supports up to 10 questions per post.",
+  trivia_question_missing_prompt:
+    "A question has accepted answers but is missing the prompt.",
+  trivia_question_prompt_too_long: "A trivia question prompt is too long.",
+  trivia_question_missing_answers:
+    "Each trivia question needs at least one accepted answer.",
+  trivia_too_many_answers: "A trivia question has too many accepted answers.",
+  trivia_invalid_answer_type: "A trivia question has an invalid answer type.",
+  trivia_number_answer_invalid: "A number question has a non-numeric accepted answer.",
+  trivia_book_answer_invalid: "A book question has an invalid Bible book answer.",
+  trivia_answer_too_long: "One of the accepted answers is too long.",
+  trivia_create_failed: "Failed to publish Bible trivia.",
   database_unavailable: "Database is unavailable. Check DATABASE_URL.",
   database_not_initialized: "Database schema is not initialized yet.",
   database_permission_denied: "Database permissions are missing for this action.",
@@ -116,6 +134,7 @@ const composerNoticeMessages: Record<string, string> = {
   prayer_circle_created: "Prayer Circle post saved successfully.",
   praise_created: "Praise post saved successfully.",
   encouragement_created: "Encouragement post saved successfully.",
+  trivia_created: "Bible trivia saved successfully.",
 };
 
 export async function generateMetadata({
@@ -366,7 +385,18 @@ export default async function CreateContentPage({
           </section>
         ) : null}
 
-        {contentType === "bible-trivia" || contentType === "birthdays-anniversaries" ? (
+        {contentType === "bible-trivia" ? (
+          <section className="panel">
+            <h2>Bible Trivia Composer</h2>
+            <p className="muted">
+              Create Bible trivia with dynamic question cards and mixed answer types.
+              Case-insensitive scoring and spelling forgiveness remain active for text answers.
+            </p>
+            <BibleTriviaComposerForm />
+          </section>
+        ) : null}
+
+        {contentType === "birthdays-anniversaries" ? (
           <section className="panel">
             <h2>Composer Scaffold</h2>
             <p className="muted">

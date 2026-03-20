@@ -22,6 +22,7 @@ const errorMessages: Record<string, string> = {
   password_mismatch: "Password and confirmation did not match.",
   email_exists: "That email already has an account. Please sign in instead.",
   name_too_long: "Name must be 120 characters or fewer.",
+  invalid_birth_date: "Please provide a valid birthday that is not in the future.",
   database_unavailable: "Authentication database is not configured yet.",
   database_not_initialized: "Database schema is not initialized. Run: npm run db:init",
   database_permission_denied:
@@ -48,6 +49,7 @@ function resolvePath(candidate: string, fallback: string) {
 export default async function SignInPage({ searchParams }: SignInPageProps) {
   const params = await searchParams;
   const safeNext = resolvePath(params.next ?? "", "/");
+  const todayIso = new Date().toISOString().slice(0, 10);
   const errorMessage = params.error ? errorMessages[params.error] : null;
   const noticeMessage = params.notice ? noticeMessages[params.notice] : null;
 
@@ -142,6 +144,18 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
                 type="email"
                 autoComplete="email"
                 required
+              />
+
+              <label className="auth-label" htmlFor="signup-birth-date">
+                Birthday (Optional)
+              </label>
+              <input
+                className="auth-input"
+                id="signup-birth-date"
+                name="birthDate"
+                type="date"
+                autoComplete="bday"
+                max={todayIso}
               />
 
               <label className="auth-label" htmlFor="signup-password">

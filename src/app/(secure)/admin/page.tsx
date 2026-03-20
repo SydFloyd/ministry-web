@@ -61,7 +61,7 @@ const adminCreateActions = [
   {
     href: "/admin/create/bible-trivia",
     title: "Create Bible Trivia",
-    summary: "Scaffold the weekly five-question trivia workflow.",
+    summary: "Publish trivia with 1-10 questions using text, number, or Bible-book answers.",
   },
   {
     href: "/admin/create/encouragement-wall",
@@ -119,7 +119,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
 
         <section className="panel">
           <h2>Create Content Hub</h2>
-          <p className="muted">Choose a content type to open its admin composer scaffold.</p>
+          <p className="muted">Choose a content type to open its admin composer.</p>
           <div className="feature-grid">
             {adminCreateActions.map((action) => (
               <article className="feature-card" key={action.href}>

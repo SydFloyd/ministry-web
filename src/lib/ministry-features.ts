@@ -73,13 +73,13 @@ export const ministryFeatures: MinistryFeature[] = [
     id: "bible-trivia",
     title: "Weekly Bible Trivia",
     summary:
-      "Weekly five-question trivia with aggregate response counts and right-answer counts.",
+      "Open-ended Bible trivia posts with forgiving answer matching and live score analytics.",
     details: [
-      "Five questions each week",
-      "Submission counts",
-      "Correct answer analytics",
+      "Admin composer supports 1-10 questions",
+      "Case-insensitive scoring with typo forgiveness",
+      "Participant totals and per-question success rates",
     ],
-    status: "planned",
+    status: "scaffolded",
     phase: "mvp",
     visibility: "members",
   },

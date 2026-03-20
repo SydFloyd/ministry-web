@@ -4,6 +4,7 @@ create table if not exists members (
   id uuid primary key default gen_random_uuid(),
   email text not null unique,
   full_name text,
+  birth_date date,
   role text not null default 'member' check (role in ('member', 'admin')),
   approval_status text not null default 'pending' check (approval_status in ('pending', 'approved', 'rejected')),
   approved_by uuid references members(id),
@@ -11,6 +12,9 @@ create table if not exists members (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table if exists members
+  add column if not exists birth_date date;
 
 create table if not exists member_credentials (
   member_id uuid primary key references members(id) on delete cascade,
@@ -172,6 +176,57 @@ create table if not exists trivia_submissions (
   created_at timestamptz not null default now(),
   unique (week_id, member_id)
 );
+
+create table if not exists trivia_posts (
+  id bigserial primary key,
+  title text not null,
+  summary text,
+  created_by uuid references members(id) on delete set null,
+  published_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_trivia_posts_published_at
+  on trivia_posts(published_at desc);
+
+create table if not exists trivia_post_questions (
+  id bigserial primary key,
+  post_id bigint not null references trivia_posts(id) on delete cascade,
+  position integer not null check (position between 1 and 10),
+  answer_type text not null default 'text' check (answer_type in ('text', 'number', 'book')),
+  prompt text not null,
+  accepted_answers jsonb not null default '[]'::jsonb
+);
+
+create index if not exists idx_trivia_post_questions_post_id
+  on trivia_post_questions(post_id);
+
+alter table if exists trivia_post_questions
+  add column if not exists answer_type text not null default 'text' check (answer_type in ('text', 'number', 'book'));
+
+create table if not exists trivia_post_submissions (
+  id bigserial primary key,
+  post_id bigint not null references trivia_posts(id) on delete cascade,
+  member_id uuid not null references members(id) on delete cascade,
+  score integer not null default 0,
+  total_questions integer not null default 0,
+  created_at timestamptz not null default now(),
+  unique (post_id, member_id)
+);
+
+create index if not exists idx_trivia_post_submissions_post_id
+  on trivia_post_submissions(post_id);
+
+create table if not exists trivia_post_submission_answers (
+  id bigserial primary key,
+  submission_id bigint not null references trivia_post_submissions(id) on delete cascade,
+  question_id bigint not null references trivia_post_questions(id) on delete cascade,
+  answer_text text not null,
+  is_correct boolean not null default false
+);
+
+create index if not exists idx_trivia_post_submission_answers_question_id
+  on trivia_post_submission_answers(question_id);
 
 create table if not exists ministry_events (
   id bigserial primary key,

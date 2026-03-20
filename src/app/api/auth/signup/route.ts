@@ -6,6 +6,34 @@ import { getPostgresErrorCode } from "@/lib/db/postgres-error";
 
 const MIN_PASSWORD_LENGTH = 10;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+function parseBirthDate(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  if (!DATE_PATTERN.test(trimmed)) {
+    return "INVALID";
+  }
+
+  const parsed = new Date(`${trimmed}T00:00:00.000Z`);
+  if (Number.isNaN(parsed.getTime())) {
+    return "INVALID";
+  }
+
+  if (parsed.toISOString().slice(0, 10) !== trimmed) {
+    return "INVALID";
+  }
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  if (trimmed > todayIso) {
+    return "INVALID";
+  }
+
+  return trimmed;
+}
 
 function redirectWithCode(request: NextRequest, code: string) {
   const url = new URL("/sign-in", request.url);
@@ -23,6 +51,7 @@ export async function POST(request: NextRequest) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const confirmPassword = String(formData.get("confirmPassword") ?? "");
+  const birthDateInput = String(formData.get("birthDate") ?? "");
 
   if (!email || !password) {
     return redirectWithCode(request, "missing_signup_fields");
@@ -44,12 +73,18 @@ export async function POST(request: NextRequest) {
     return redirectWithCode(request, "name_too_long");
   }
 
+  const birthDate = parseBirthDate(birthDateInput);
+  if (birthDate === "INVALID") {
+    return redirectWithCode(request, "invalid_birth_date");
+  }
+
   const passwordHash = await hashPassword(password);
 
   try {
     const member = await createMemberWithPassword({
       email,
       fullName: fullName || null,
+      birthDate,
       passwordHash,
     });
 

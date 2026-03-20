@@ -40,7 +40,7 @@ This scaffold uses Next.js (App Router) + TypeScript because it handles:
   - `/prayer-requests` protected member page (anonymous-safe submission + wall)
   - `/prayer-circle` protected member feed (admin posts + simple participation reaction)
   - `/praise` protected member feed (admin posts + simple participation reaction)
-  - `/bible-trivia` protected member placeholder
+  - `/bible-trivia` protected member trivia flow (open-ended answers, scoring, and live stats)
   - `/encouragement-wall` protected member feed (admin posts + comments + optional poll)
   - `/calendar` protected member placeholder
   - `/birthdays-anniversaries` protected member placeholder
@@ -115,3 +115,4 @@ For long-term transfer to ministry ownership, see:
 - `npm run build` validate production build
 - `npm run check` lint + build
 - `npm run db:init` apply `db/schema.sql` to current `DATABASE_URL`
+- `npm run admin:promote -- leader@example.org` promote an existing member to approved admin

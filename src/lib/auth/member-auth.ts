@@ -45,6 +45,7 @@ export type PendingMember = {
 type SignupInput = {
   email: string;
   fullName: string | null;
+  birthDate: string | null;
   passwordHash: string;
 };
 
@@ -119,6 +120,7 @@ export async function createMemberWithPassword(input: SignupInput) {
 
   const normalizedEmail = normalizeEmail(input.email);
   const fullName = input.fullName?.trim() || null;
+  const birthDate = input.birthDate?.trim() || null;
 
   const initialAdminEmail = normalizeEmail(process.env.INITIAL_ADMIN_EMAIL ?? "");
   const isBootstrapAdmin = initialAdminEmail.length > 0 && normalizedEmail === initialAdminEmail;
@@ -132,6 +134,7 @@ export async function createMemberWithPassword(input: SignupInput) {
       insert into members (
         email,
         full_name,
+        birth_date,
         role,
         approval_status,
         approved_at
@@ -139,6 +142,7 @@ export async function createMemberWithPassword(input: SignupInput) {
       values (
         ${normalizedEmail},
         ${fullName},
+        ${birthDate},
         ${role},
         ${approvalStatus},
         ${approvedAt}

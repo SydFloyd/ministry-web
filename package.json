@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "check": "npm run lint && npm run build",
-    "db:init": "node scripts/db-init.mjs"
+    "db:init": "node scripts/db-init.mjs",
+    "admin:promote": "node scripts/promote-admin.mjs"
   },
   "dependencies": {
     "jose": "^6.1.2",
