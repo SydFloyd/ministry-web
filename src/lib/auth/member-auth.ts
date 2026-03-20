@@ -285,6 +285,18 @@ export async function updateMemberProfile(input: {
 
   const fullName = input.fullName?.trim() || null;
 
+  const previousRows = await sql<{ full_name: string | null }[]>`
+    select full_name
+    from members
+    where id = ${input.memberId}
+    limit 1
+  `;
+
+  const previous = previousRows[0];
+  if (!previous) {
+    return null;
+  }
+
   const updatedRows = await sql<MemberProfileRow[]>`
     update members
     set
@@ -297,6 +309,25 @@ export async function updateMemberProfile(input: {
   const updated = updatedRows[0];
   if (!updated) {
     return null;
+  }
+
+  if ((previous.full_name ?? "") !== (updated.full_name ?? "")) {
+    await sql`
+      insert into member_name_changes (
+        member_id,
+        previous_full_name,
+        new_full_name,
+        changed_by,
+        change_source
+      )
+      values (
+        ${input.memberId},
+        ${previous.full_name},
+        ${updated.full_name},
+        ${input.memberId},
+        'self_service'
+      )
+    `;
   }
 
   return mapMemberProfileRow(updated);

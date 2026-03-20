@@ -49,16 +49,6 @@ export default async function HomePage() {
           <p className="lead">
             <ScriptureText text="As iron sharpens iron, so one man sharpens another in Proverbs 27:17." />
           </p>
-          <div className="action-row">
-            <Link className="button primary" href="/prayer-requests">
-              Open Prayer Requests
-            </Link>
-            {session.role === "admin" ? (
-              <Link className="button secondary" href="/admin">
-                Go To Admin
-              </Link>
-            ) : null}
-          </div>
         </section>
 
         <section className="panel">

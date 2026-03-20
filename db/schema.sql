@@ -23,6 +23,21 @@ create table if not exists member_credentials (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists member_name_changes (
+  id bigserial primary key,
+  member_id uuid not null references members(id) on delete cascade,
+  previous_full_name text,
+  new_full_name text,
+  changed_by uuid references members(id) on delete set null,
+  change_source text not null default 'self_service' check (
+    change_source in ('self_service', 'admin_update', 'system')
+  ),
+  changed_at timestamptz not null default now()
+);
+
+create index if not exists idx_member_name_changes_member_id_changed_at
+  on member_name_changes(member_id, changed_at desc);
+
 create table if not exists news_items (
   id bigserial primary key,
   title text not null,

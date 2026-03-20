@@ -59,7 +59,19 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
         ) : null}
 
         <section className="panel">
-          <h1>Contact Leadership</h1>
+          <h1>Contact Emails</h1>
+          <p className="muted">
+            General ministry info:{" "}
+            <a href="mailto:info@anointedmen.org">info@anointedmen.org</a>
+          </p>
+          <p className="muted">
+            Report platform bugs:{" "}
+            <a href="mailto:developers@anointedmen.org">developers@anointedmen.org</a>
+          </p>
+        </section>
+
+        <section className="panel">
+          <h2>Contact Leadership</h2>
           <p className="muted">
             Send a private message to ministry leadership for support, follow-up, or event questions.
           </p>

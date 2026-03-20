@@ -252,12 +252,8 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
         <section className="panel">
           <h1>Ministry Calendar</h1>
           <p className="muted">
-            Shared ministry schedule with a monthly view and upcoming event highlights.
+            Shared ministry schedule calendar and upcoming event highlights.
           </p>
-        </section>
-
-        <section className="panel">
-          <h2>Monthly Calendar View</h2>
           {calendarEvents === null ? (
             <p className="muted">Database not configured yet. Set `DATABASE_URL` to view events.</p>
           ) : calendarEvents.length === 0 ? (

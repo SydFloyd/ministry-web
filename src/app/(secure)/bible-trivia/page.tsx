@@ -73,7 +73,7 @@ export default async function BibleTriviaPage({ searchParams }: BibleTriviaPageP
           <section className="panel auth-alert notice">{noticeMessage}</section>
         ) : null}
 
-        <section className="panel">
+        <section>
           <h1>Bible Trivia</h1>
           <p className="muted">
             Open-ended Bible trivia with forgiving answer matching and live running statistics.
@@ -95,9 +95,6 @@ export default async function BibleTriviaPage({ searchParams }: BibleTriviaPageP
           <section className="panel">
             <h2>{trivia.post.title}</h2>
             {trivia.post.summary ? <p className="muted">{trivia.post.summary}</p> : null}
-            <p className="muted">
-              Published {formatDate(trivia.post.publishedAt)} - Participants: {trivia.totalParticipants}
-            </p>
             {isAdmin ? (
               <div className="action-row">
                 <Link
@@ -225,6 +222,10 @@ export default async function BibleTriviaPage({ searchParams }: BibleTriviaPageP
                 Submit the trivia to unlock scoring and running success-rate bars.
               </p>
             )}
+
+            <p className="muted">
+              Published {formatDate(trivia.post.publishedAt)} - Participants: {trivia.totalParticipants}
+            </p>
           </section>
         )}
       </main>

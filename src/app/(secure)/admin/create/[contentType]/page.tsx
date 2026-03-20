@@ -8,7 +8,6 @@ import { requireAdminSession } from "@/lib/auth/guards";
 type ContentTypeConfig = {
   title: string;
   summary: string;
-  statusLabel: string;
   buildNotes: string[];
 };
 
@@ -16,7 +15,6 @@ const contentTypeConfigs: Record<string, ContentTypeConfig> = {
   news: {
     title: "Create News Item",
     summary: "Publish ministry updates for all approved members.",
-    statusLabel: "Live composer",
     buildNotes: [
       "Title, summary, and body fields are available now.",
       "Publish toggle controls immediate visibility to members.",
@@ -26,7 +24,6 @@ const contentTypeConfigs: Record<string, ContentTypeConfig> = {
   "prayer-circle": {
     title: "Create Prayer Request Post",
     summary: "Publish a ministry-wide prayer focus post for the brotherhood.",
-    statusLabel: "Live composer",
     buildNotes: [
       "Admin-authored prayer focus title and body.",
       "Member prayer acknowledgements and engagement tracking.",
@@ -36,7 +33,6 @@ const contentTypeConfigs: Record<string, ContentTypeConfig> = {
   praise: {
     title: "Create Praise Post",
     summary: "Share answered-prayer testimonies and praise reports.",
-    statusLabel: "Live composer",
     buildNotes: [
       "Admin-authored testimony title and story body.",
       "Member praise participation tracking.",
@@ -46,7 +42,6 @@ const contentTypeConfigs: Record<string, ContentTypeConfig> = {
   "bible-trivia": {
     title: "Create Bible Trivia",
     summary: "Publish Bible trivia with text, number, and book-of-the-Bible answers.",
-    statusLabel: "Live composer",
     buildNotes: [
       "Start with one question and add/remove up to 10 questions.",
       "Each question supports text, number, or book-of-the-Bible answers.",
@@ -57,7 +52,6 @@ const contentTypeConfigs: Record<string, ContentTypeConfig> = {
   events: {
     title: "Create Event",
     summary: "Publish calendar and upcoming-events records for members.",
-    statusLabel: "Live composer",
     buildNotes: [
       "Create podcast and in-person fellowship events in one workflow.",
       "Set start/end date-time with category tags.",
@@ -67,7 +61,6 @@ const contentTypeConfigs: Record<string, ContentTypeConfig> = {
   "encouragement-wall": {
     title: "Create Encouragement Wall Post",
     summary: "Publish encouragement posts and optional poll prompts.",
-    statusLabel: "Live composer",
     buildNotes: [
       "Admin-authored encouragement posts.",
       "Optional single-question poll per post.",
@@ -77,7 +70,6 @@ const contentTypeConfigs: Record<string, ContentTypeConfig> = {
   "birthdays-anniversaries": {
     title: "Create Birthday and Anniversary Post",
     summary: "Publish celebration highlights for birthdays and anniversaries.",
-    statusLabel: "Live composer",
     buildNotes: [
       "Add birthdays and anniversaries with month/day sorting.",
       "Optionally include year for milestone context.",
@@ -206,7 +198,6 @@ export default async function CreateContentPage({
           <p className="eyebrow">Admin Composer</p>
           <h1>{config.title}</h1>
           <p className="lead">{config.summary}</p>
-          <p className="muted">Status: {config.statusLabel}</p>
           <div className="action-row">
             <Link className="button secondary" href="/admin">
               Back to Admin Dashboard

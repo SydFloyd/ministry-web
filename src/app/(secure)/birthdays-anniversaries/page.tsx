@@ -15,6 +15,8 @@ type BirthdaysPageProps = {
   }>;
 };
 
+const MINISTRY_TIME_ZONE = "America/New_York";
+
 function monthName(month: number) {
   return new Intl.DateTimeFormat("en-US", {
     month: "long",
@@ -30,13 +32,20 @@ function formatDayMonth(month: number, day: number) {
 }
 
 function parseMonthOrCurrent(value: string | undefined) {
+  const currentMonthValue = new Intl.DateTimeFormat("en-US", {
+    month: "numeric",
+    timeZone: MINISTRY_TIME_ZONE,
+  }).format(new Date());
+  const fallbackMonth = Number.parseInt(currentMonthValue, 10);
+  const safeFallback = Number.isFinite(fallbackMonth) ? fallbackMonth : new Date().getMonth() + 1;
+
   if (!value) {
-    return new Date().getMonth() + 1;
+    return safeFallback;
   }
 
   const parsed = Number.parseInt(value, 10);
   if (!Number.isFinite(parsed)) {
-    return new Date().getMonth() + 1;
+    return safeFallback;
   }
 
   return Math.max(1, Math.min(12, parsed));
@@ -63,7 +72,7 @@ export default async function BirthdaysAndAnniversariesPage({
       <SiteHeader />
 
       <main className="content-shell">
-        <section className="panel">
+        <section>
           <h1>Birthdays and Anniversaries</h1>
           <p className="muted">
             Celebrate the brotherhood with upcoming birthdays and anniversaries.

@@ -62,7 +62,7 @@ export default async function EncouragementWallPage({
           <section className="panel auth-alert notice">{noticeMessage}</section>
         ) : null}
 
-        <section className="panel">
+        <section>
           <h1>Encouragement Wall</h1>
           <p className="muted">
             Leadership posts encouragement and the brotherhood responds through comments and polls.
