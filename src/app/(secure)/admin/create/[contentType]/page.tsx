@@ -51,11 +51,11 @@ const contentTypeConfigs: Record<string, ContentTypeConfig> = {
   },
   events: {
     title: "Create Event",
-    summary: "Publish calendar and upcoming-events records for members.",
+    summary: "Publish calendar event records for members.",
     buildNotes: [
       "Create podcast and in-person fellowship events in one workflow.",
       "Set start/end date-time with category tags.",
-      "Published events appear on both Calendar and Upcoming Events pages.",
+      "Published events appear on the Calendar experience for members.",
     ],
   },
   "encouragement-wall": {
@@ -417,7 +417,7 @@ export default async function CreateContentPage({
           <section className="panel">
             <h2>Event Composer</h2>
             <p className="muted">
-              Publish events for both the Calendar and Upcoming Events member pages.
+              Publish events for the Calendar member experience.
             </p>
             <form className="auth-form" action="/api/admin/events/create" method="post">
               <input type="hidden" name="redirectTo" value="/admin/create/events" />

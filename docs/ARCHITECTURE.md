@@ -21,7 +21,8 @@
   - `/sign-in`
   - `/pending-approval`
 - Protected routes:
-  - `/members`
+  - `/` (member dashboard when approved)
+  - member feature pages (for example `/prayer-circle`, `/bible-trivia`, `/calendar`)
   - `/admin`
 
 Route protection is enforced in `src/proxy.ts`.

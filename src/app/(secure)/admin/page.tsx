@@ -106,7 +106,7 @@ const adminCreateActionRows: AdminCreateAction[][] = [
     {
       href: "/admin/create/events",
       title: "Create Event",
-      summary: "Publish events for both Calendar and Upcoming Events pages.",
+      summary: "Publish events for the Calendar member experience.",
     },
     {
       href: "/admin/create/birthdays-anniversaries",
@@ -140,21 +140,34 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
     <div className="page-wrap">
       <SiteHeader />
 
-      <main className="content-shell">
+      <main className="content-shell dashboard-shell">
         {errorMessage ? <section className="panel auth-alert error">{errorMessage}</section> : null}
         {noticeMessage ? (
           <section className="panel auth-alert notice">{noticeMessage}</section>
         ) : null}
 
-        <section className="panel">
+        <section className="hero admin-hero">
+          <p className="eyebrow">Admin Workspace</p>
           <h1>Admin Dashboard</h1>
-          <p className="muted">
+          <p className="lead">
             This route is protected for approved admins and is the control center for approvals,
             moderation, and publishing.
           </p>
+          <div className="action-row hero-shortcuts">
+            <Link className="button secondary" href="#admin-create-hub">
+              Content Hub
+            </Link>
+            <Link className="button secondary" href="#admin-prayer-review">
+              Prayer Review
+            </Link>
+            <Link className="button secondary" href="#admin-governance">
+              Governance
+            </Link>
+          </div>
         </section>
 
-        <section className="panel">
+        <section className="panel panel-primary" id="admin-create-hub">
+          <p className="panel-kicker">Publishing</p>
           <h2>Create Content Hub</h2>
           <p className="muted">Choose a content type to open its admin composer.</p>
           <div className="admin-create-grid">
@@ -178,7 +191,8 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           </div>
         </section>
 
-        <section className="panel">
+        <section className="panel panel-secondary" id="admin-prayer-review">
+          <p className="panel-kicker">Moderation</p>
           <h2>Prayer Requests Pending Review</h2>
           {pendingPrayerRequests === null ? (
             <p className="muted">
@@ -217,7 +231,8 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           )}
         </section>
 
-        <section className="panel">
+        <section className="panel panel-secondary">
+          <p className="panel-kicker">Moderation</p>
           <h2>Open Contact Messages</h2>
           {openContactMessages === null ? (
             <p className="muted">Database not configured yet.</p>
@@ -251,7 +266,8 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           )}
         </section>
 
-        <section className="panel">
+        <section className="panel panel-secondary">
+          <p className="panel-kicker">Operations</p>
           <h2>Recent Event Entries</h2>
           {recentEvents === null ? (
             <p className="muted">Database not configured yet.</p>
@@ -296,7 +312,8 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           )}
         </section>
 
-        <section className="panel">
+        <section className="panel panel-secondary">
+          <p className="panel-kicker">Operations</p>
           <h2>Published News Preview</h2>
           {publishedNews === null ? (
             <p className="muted">Database not configured yet.</p>
@@ -347,7 +364,8 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           )}
         </section>
 
-        <section className="panel">
+        <section className="panel panel-secondary" id="admin-governance">
+          <p className="panel-kicker">Governance</p>
           <h2>Member Management</h2>
           <p className="muted">
             Open the dedicated workspace for approvals, role changes, access controls, and history.
@@ -359,7 +377,8 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           </div>
         </section>
 
-        <section className="panel">
+        <section className="panel panel-secondary">
+          <p className="panel-kicker">Governance</p>
           <h2>Audit And Safety</h2>
           <p className="muted">
             Review name-change history and role/access audit trails with clear actor and timestamp

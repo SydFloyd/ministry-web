@@ -44,7 +44,7 @@ This scaffold uses Next.js (App Router) + TypeScript because it handles:
   - `/encouragement-wall` protected member feed (admin posts + comments + optional poll)
   - `/calendar` protected member calendar feed (month-grouped ministry events)
   - `/birthdays-anniversaries` protected member celebration board (birthdays + anniversaries)
-  - `/upcoming-events` protected member highlights for podcast and in-person events
+  - `/upcoming-events` legacy compatibility redirect to `/calendar`
   - `/contact` protected member contact form with message history
   - `/admin` protected admin scaffold (admin role required)
   - `/admin/create/[contentType]` admin composer routes (news/prayer-circle/praise/encouragement live)

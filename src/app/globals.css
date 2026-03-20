@@ -265,6 +265,11 @@ a {
   gap: 1.2rem;
 }
 
+.dashboard-shell {
+  margin-top: 2rem;
+  gap: 1.35rem;
+}
+
 .hero {
   color: #f8f4e8;
   border-radius: 1.1rem;
@@ -277,6 +282,28 @@ a {
       color-mix(in srgb, var(--olive) 94%, black 8%),
       color-mix(in srgb, var(--ink) 82%, black 18%)
     );
+}
+
+.hero-public-home {
+  padding: clamp(1.6rem, 4.5vw, 2.6rem);
+}
+
+.hero-member-home {
+  background:
+    radial-gradient(
+      circle at 86% 10%,
+      color-mix(in srgb, var(--bronze) 30%, transparent),
+      transparent 48%
+    ),
+    linear-gradient(
+      140deg,
+      color-mix(in srgb, var(--olive) 94%, black 8%),
+      color-mix(in srgb, var(--ink) 82%, black 18%)
+    );
+}
+
+.admin-hero .lead {
+  max-width: 70ch;
 }
 
 .eyebrow {
@@ -311,6 +338,10 @@ h3 {
   flex-wrap: wrap;
   gap: 0.7rem;
   margin-top: 1.2rem;
+}
+
+.hero-shortcuts {
+  margin-top: 1.35rem;
 }
 
 .button {
@@ -368,9 +399,43 @@ h3 {
   font-size: clamp(1.35rem, 3.2vw, 1.9rem);
 }
 
+.panel-kicker {
+  margin-bottom: 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--olive) 66%, var(--ink-soft));
+  font-weight: 700;
+}
+
+.panel-primary {
+  border-color: color-mix(in srgb, var(--bronze) 52%, var(--border));
+  box-shadow:
+    0 16px 32px rgb(27 37 32 / 0.12),
+    inset 0 1px 0 color-mix(in srgb, white 40%, transparent);
+}
+
+.panel-secondary {
+  border-color: color-mix(in srgb, var(--border) 78%, white);
+}
+
 .muted {
   color: var(--ink-soft);
   margin-top: 0.55rem;
+}
+
+.home-secondary-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.home-secondary-grid .panel {
+  height: 100%;
+}
+
+.home-secondary-span {
+  grid-column: 1 / -1;
 }
 
 .feature-grid {
@@ -974,6 +1039,18 @@ h3 {
 
   .button {
     width: 100%;
+  }
+
+  .hero-shortcuts .button {
+    width: 100%;
+  }
+
+  .home-secondary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-secondary-span {
+    grid-column: auto;
   }
 
   .feature-head {
