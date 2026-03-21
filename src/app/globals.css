@@ -468,6 +468,9 @@ a {
 
 .nav-account-trigger.button.secondary:hover {
   transform: none;
+  color: color-mix(in srgb, var(--sand) 82%, #fff9e5);
+  border-color: color-mix(in srgb, var(--bronze) 72%, #4a4a4a);
+  background: color-mix(in srgb, var(--bronze) 18%, #131313);
 }
 
 .nav-cta.button.secondary {
@@ -1787,17 +1790,28 @@ h3 {
   .nav-account-trigger.button.secondary {
     width: 100%;
     border-radius: 0.68rem;
+    background: #1a1a1a;
     background: color-mix(in srgb, var(--bronze) 10%, #161616);
+    border-color: #d2ae48;
+    border-color: color-mix(in srgb, var(--bronze) 62%, #333333);
     box-shadow: none;
+    color: #fff0b0;
     color: color-mix(in srgb, var(--sand) 82%, #fff9e5);
+    -webkit-text-fill-color: currentColor;
     justify-content: space-between;
     transform: none;
     padding: 0.52rem 0.62rem;
   }
 
-  .nav-group-mobile > .nav-account-trigger,
-  .nav-group-mobile > .nav-account-trigger.button.secondary {
+  .nav-group-mobile > .nav-account-trigger.button.secondary:hover,
+  .nav-group-mobile > .nav-account-trigger.button.secondary:focus-visible {
+    color: #fff0b0;
     color: color-mix(in srgb, var(--sand) 82%, #fff9e5);
+    -webkit-text-fill-color: currentColor;
+    border-color: #d2ae48;
+    border-color: color-mix(in srgb, var(--bronze) 72%, #4a4a4a);
+    background: #1a1a1a;
+    background: color-mix(in srgb, var(--bronze) 16%, #131313);
   }
 
   .nav-group-link {

@@ -298,7 +298,7 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
                 className={`nav-group nav-group-mobile nav-account${isHrefActive(accountMenu.settingsHref) ? " is-current" : ""}`}
               >
                 <summary
-                  className={`button secondary nav-group-trigger nav-account-trigger${isHrefActive(accountMenu.settingsHref) ? " is-active" : ""}`}
+                  className="button secondary nav-group-trigger nav-account-trigger"
                 >
                   {accountMenu.label}
                 </summary>
