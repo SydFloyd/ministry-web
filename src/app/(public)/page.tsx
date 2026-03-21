@@ -85,7 +85,7 @@ export default async function HomePage() {
             <p className="eyebrow">{siteSettings.siteName}</p>
             <h1>A private ministry space for prayer, Scripture, and fellowship.</h1>
             <p className="lead">
-              <ScriptureText text="Behold, how good and pleasant it is when brothers dwell in unity. (Psalm 133:1)" />
+              <ScriptureText text="Behold, how good and pleasant it is when brothers dwell in unity! (Psalm 133:1)" />
             </p>
             <div className="action-row">
               <Link className="button primary" href="/sign-in">
