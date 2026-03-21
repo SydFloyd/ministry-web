@@ -1,12 +1,16 @@
 "use client";
 
 import { type FocusEvent, useRef, useState } from "react";
-import { normalizeReference, tokenizeVerseReferences } from "@/lib/verse-parser";
+import { type VerseToken, normalizeReference, tokenizeVerseReferences } from "@/lib/verse-parser";
 
 type ScriptureTextProps = {
   text: string;
   className?: string;
 };
+
+type RenderToken =
+  | { type: "text"; value: string }
+  | { type: "reference"; reference: string; label: string };
 
 type VerseLookupResponse = {
   found: boolean;
@@ -25,6 +29,39 @@ function buildLookupError(reference: string): VerseLookupResponse {
     found: false,
     reference,
   };
+}
+
+function buildRenderTokens(tokens: VerseToken[]): RenderToken[] {
+  const renderTokens: RenderToken[] = tokens.map((token) =>
+    token.type === "reference"
+      ? {
+          type: "reference",
+          reference: token.value,
+          label: token.value,
+        }
+      : token,
+  );
+
+  for (let index = 0; index < renderTokens.length; index += 1) {
+    const token = renderTokens[index];
+    if (token.type !== "reference") {
+      continue;
+    }
+
+    const previous = renderTokens[index - 1];
+    if (previous && previous.type === "text" && previous.value.endsWith("(")) {
+      previous.value = previous.value.slice(0, -1);
+      token.label = `(${token.label}`;
+    }
+
+    const next = renderTokens[index + 1];
+    if (next && next.type === "text" && next.value.startsWith(")")) {
+      next.value = next.value.slice(1);
+      token.label = `${token.label})`;
+    }
+  }
+
+  return renderTokens.filter((token) => token.type === "reference" || token.value.length > 0);
 }
 
 async function lookupVerse(reference: string): Promise<VerseLookupResponse> {
@@ -69,7 +106,13 @@ async function lookupVerse(reference: string): Promise<VerseLookupResponse> {
   return resolved;
 }
 
-function VerseHoverReference({ reference }: { reference: string }) {
+function VerseHoverReference({
+  reference,
+  label,
+}: {
+  reference: string;
+  label: string;
+}) {
   const containerRef = useRef<HTMLSpanElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -133,7 +176,7 @@ function VerseHoverReference({ reference }: { reference: string }) {
         onClick={togglePopover}
         aria-expanded={isOpen}
       >
-        {reference}
+        {label}
       </button>
 
       {isOpen ? (
@@ -159,13 +202,17 @@ function VerseHoverReference({ reference }: { reference: string }) {
 }
 
 export function ScriptureText({ text, className }: ScriptureTextProps) {
-  const tokens = tokenizeVerseReferences(text);
+  const tokens = buildRenderTokens(tokenizeVerseReferences(text));
 
   return (
     <span className={className}>
       {tokens.map((token, index) =>
         token.type === "reference" ? (
-          <VerseHoverReference key={`${token.value}-${index}`} reference={token.value} />
+          <VerseHoverReference
+            key={`${token.reference}-${index}`}
+            reference={token.reference}
+            label={token.label}
+          />
         ) : (
           <span key={`${token.value}-${index}`}>{token.value}</span>
         ),
