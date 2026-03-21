@@ -1470,7 +1470,7 @@ h3 {
     background: #ffd54a;
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 760px), ((hover: none) and (pointer: coarse) and (max-width: 1024px)) {
     .nav-mobile-toggle {
       border-color: #d2ae48;
       background: #1a1a1a;
@@ -1496,7 +1496,7 @@ h3 {
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), ((hover: none) and (pointer: coarse) and (max-width: 1024px)) {
   .site-header {
     align-items: flex-start;
     flex-direction: row;
