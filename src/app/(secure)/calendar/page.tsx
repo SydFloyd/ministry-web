@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CalendarMonthPicker } from "@/components/calendar-month-picker";
 import { ScriptureParagraphs } from "@/components/scripture-paragraphs";
 import { SiteHeader } from "@/components/site-header";
 import { getAdminDeleteHref, getAdminEditHref } from "@/lib/admin-content";
@@ -236,11 +237,6 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
 
   const calendarCells = getCalendarCells(selectedMonth, selectedYear, eventsByDay);
 
-  const monthEventCount = Array.from(eventsByDay.values()).reduce(
-    (total, dayEvents) => total + dayEvents.length,
-    0,
-  );
-
   const podcastEvents = (upcomingEvents ?? []).filter((event) => event.category === "podcast");
   const fellowshipEvents = (upcomingEvents ?? []).filter((event) => event.category !== "podcast");
 
@@ -261,67 +257,35 @@ export default async function CalendarPage({ searchParams }: CalendarPageProps) 
           ) : (
             <>
               <div className="calendar-toolbar">
-                <div className="calendar-nav">
+                <div className="calendar-month-control" aria-label="Current month navigation">
                   <Link
-                    className="button secondary"
+                    className="calendar-month-arrow"
+                    aria-label="Previous month"
                     href={`/calendar?month=${navigation.previousMonth}&year=${navigation.previousYear}`}
                   >
-                    Previous Month
+                    &#x2039;
                   </Link>
+                  <details className="calendar-month-current-shell">
+                    <summary className="calendar-month-current">{monthKey(selectedDate)}</summary>
+                    <div className="calendar-month-current-panel">
+                      <CalendarMonthPicker
+                        maxYear={selectedYear + 3}
+                        minYear={selectedYear - 3}
+                        selectedMonth={selectedMonth}
+                        selectedYear={selectedYear}
+                        compact
+                      />
+                    </div>
+                  </details>
                   <Link
-                    className="button secondary"
+                    className="calendar-month-arrow"
+                    aria-label="Next month"
                     href={`/calendar?month=${navigation.nextMonth}&year=${navigation.nextYear}`}
                   >
-                    Next Month
+                    &#x203A;
                   </Link>
                 </div>
-
-                <form className="calendar-picker" method="get">
-                  <label className="auth-label" htmlFor="calendar-month-select">
-                    Month
-                  </label>
-                  <select
-                    className="auth-input"
-                    id="calendar-month-select"
-                    name="month"
-                    defaultValue={String(selectedMonth)}
-                  >
-                    {Array.from({ length: 12 }, (_, index) => index + 1).map((month) => (
-                      <option key={month} value={month}>
-                        {new Intl.DateTimeFormat("en-US", { month: "long" }).format(
-                          new Date(2024, month - 1, 1),
-                        )}
-                      </option>
-                    ))}
-                  </select>
-
-                  <label className="auth-label" htmlFor="calendar-year-select">
-                    Year
-                  </label>
-                  <select
-                    className="auth-input"
-                    id="calendar-year-select"
-                    name="year"
-                    defaultValue={String(selectedYear)}
-                  >
-                    {Array.from({ length: 7 }, (_, index) => selectedYear - 3 + index).map(
-                      (year) => (
-                        <option key={year} value={year}>
-                          {year}
-                        </option>
-                      ),
-                    )}
-                  </select>
-
-                  <button className="button secondary" type="submit">
-                    Go
-                  </button>
-                </form>
               </div>
-
-              <p className="muted">
-                {monthKey(selectedDate)} - {monthEventCount} event{monthEventCount === 1 ? "" : "s"}
-              </p>
 
               <div className="calendar-grid-wrap">
                 <div className="calendar-grid">
