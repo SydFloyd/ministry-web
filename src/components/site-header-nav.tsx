@@ -54,10 +54,10 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
-  function closeMobileShell() {
-    const mobileShell = navRef.current?.querySelector(".nav-mobile-shell");
-    if (mobileShell instanceof HTMLDetailsElement) {
-      mobileShell.open = false;
+  function closeMobileMenuToggle() {
+    const menuToggle = navRef.current?.querySelector(".nav-mobile-state");
+    if (menuToggle instanceof HTMLInputElement) {
+      menuToggle.checked = false;
     }
   }
 
@@ -69,14 +69,14 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
 
       if (event.target instanceof Node && !navRef.current.contains(event.target)) {
         setOpenGroupLabel(null);
-        closeMobileShell();
+        closeMobileMenuToggle();
       }
     }
 
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setOpenGroupLabel(null);
-        closeMobileShell();
+        closeMobileMenuToggle();
       }
     }
 
@@ -133,7 +133,7 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
   function closeMenus() {
     clearScheduledClose();
     setOpenGroupLabel(null);
-    closeMobileShell();
+    closeMobileMenuToggle();
   }
 
   function handleGroupMouseEnter(label: string) {
@@ -184,15 +184,16 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
 
   return (
     <nav className="nav-links" aria-label="Primary" ref={navRef}>
-      <details className="nav-mobile-shell">
-        <summary className="nav-mobile-toggle" aria-label="Toggle navigation menu">
+      <div className="nav-mobile-shell">
+        <input className="nav-mobile-state" id="primary-nav-mobile-toggle" type="checkbox" />
+        <label className="nav-mobile-toggle" htmlFor="primary-nav-mobile-toggle">
           <span className="sr-only">Menu</span>
           <span className="hamburger" aria-hidden="true">
             <span className="hamburger-line" />
             <span className="hamburger-line" />
             <span className="hamburger-line" />
           </span>
-        </summary>
+        </label>
 
         <div className="nav-items">
           {navItems.map((item) => {
@@ -288,7 +289,7 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
             </Link>
           ) : null}
         </div>
-      </details>
+      </div>
     </nav>
   );
 }

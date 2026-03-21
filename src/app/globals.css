@@ -209,6 +209,14 @@ a {
   position: relative;
 }
 
+.nav-mobile-state {
+  display: none;
+}
+
+.nav-mobile-shell > .nav-items {
+  display: flex;
+}
+
 .nav-mobile-toggle {
   display: none;
   border: 1px solid #d2ae48;
@@ -219,9 +227,6 @@ a {
   border-radius: 0.5rem;
   background: color-mix(in srgb, var(--bronze) 14%, #131313);
   color: color-mix(in srgb, var(--sand) 84%, white);
-  list-style: none;
-  appearance: none;
-  -webkit-appearance: none;
   font: inherit;
   width: 2.5rem;
   height: 2.5rem;
@@ -234,14 +239,6 @@ a {
   pointer-events: auto;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-}
-
-.nav-mobile-toggle::-webkit-details-marker {
-  display: none;
-}
-
-.nav-mobile-toggle::marker {
-  display: none;
 }
 
 .hamburger {
@@ -258,15 +255,15 @@ a {
   transition: transform 0.18s ease, opacity 0.18s ease;
 }
 
-.nav-mobile-shell[open] .hamburger-line:nth-child(1) {
+.nav-mobile-state:checked + .nav-mobile-toggle .hamburger-line:nth-child(1) {
   transform: translateY(0.26rem) rotate(45deg);
 }
 
-.nav-mobile-shell[open] .hamburger-line:nth-child(2) {
+.nav-mobile-state:checked + .nav-mobile-toggle .hamburger-line:nth-child(2) {
   opacity: 0;
 }
 
-.nav-mobile-shell[open] .hamburger-line:nth-child(3) {
+.nav-mobile-state:checked + .nav-mobile-toggle .hamburger-line:nth-child(3) {
   transform: translateY(-0.26rem) rotate(-45deg);
 }
 
@@ -1573,7 +1570,7 @@ h3 {
     padding: 0.5rem;
   }
 
-  .nav-mobile-shell[open] > .nav-items {
+  .nav-mobile-state:checked + .nav-mobile-toggle + .nav-items {
     display: grid;
     gap: 0.22rem;
   }
