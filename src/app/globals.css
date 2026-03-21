@@ -12,6 +12,7 @@
   --border: #d2ae48;
   --focus-ring: color-mix(in srgb, var(--bronze) 56%, white);
   --content-max-width: min(1100px, 92vw);
+  --side-art-overlap: 9rem;
   --radius-sm: 0.62rem;
   --radius-md: 0.88rem;
   --radius-lg: 1.08rem;
@@ -69,23 +70,41 @@ body::after {
   position: fixed;
   top: 0;
   bottom: 0;
-  width: calc((100vw - var(--content-max-width)) / 2);
+  width: max(14rem, calc((100vw - var(--content-max-width)) / 2 + var(--side-art-overlap)));
   background-image: url("/images/logo_background_zoom_out_2.png");
   background-repeat: no-repeat;
-  background-size: auto 114%;
+  background-size: auto 102%;
   background-position: center;
   opacity: 0.2;
   pointer-events: none;
   z-index: 0;
   filter: saturate(0.92) brightness(0.64) contrast(1.08);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    rgb(0 0 0 / 1) 0%,
+    rgb(0 0 0 / 1) 52%,
+    rgb(0 0 0 / 0.72) 80%,
+    rgb(0 0 0 / 0) 100%
+  );
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-image: linear-gradient(
+    to right,
+    rgb(0 0 0 / 1) 0%,
+    rgb(0 0 0 / 1) 52%,
+    rgb(0 0 0 / 0.72) 80%,
+    rgb(0 0 0 / 0) 100%
+  );
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
 }
 
 body::before {
-  left: 0;
+  left: calc(var(--side-art-overlap) / -2);
 }
 
 body::after {
-  right: 0;
+  right: calc(var(--side-art-overlap) / -2);
   transform: scaleX(-1);
 }
 
