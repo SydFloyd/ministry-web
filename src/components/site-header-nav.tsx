@@ -37,7 +37,13 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
   const closeTimerRef = useRef<number | null>(null);
   const [openGroupLabel, setOpenGroupLabel] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isHoverCapablePointer, setIsHoverCapablePointer] = useState(false);
+  const [isHoverCapablePointer, setIsHoverCapablePointer] = useState(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return false;
+    }
+
+    return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  });
   const pathname = usePathname() ?? "/";
 
   function isHrefActive(href: string) {
@@ -77,14 +83,29 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
   }, []);
 
   useEffect(() => {
+    if (typeof window.matchMedia !== "function") {
+      return undefined;
+    }
+
     const mediaQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
     const sync = () => setIsHoverCapablePointer(mediaQuery.matches);
-    sync();
 
-    mediaQuery.addEventListener("change", sync);
-    return () => {
-      mediaQuery.removeEventListener("change", sync);
-    };
+    if (typeof mediaQuery.addEventListener === "function") {
+      mediaQuery.addEventListener("change", sync);
+      return () => {
+        mediaQuery.removeEventListener("change", sync);
+      };
+    }
+
+    // iOS Safari <= 13 fallback.
+    if (typeof mediaQuery.addListener === "function") {
+      mediaQuery.addListener(sync);
+      return () => {
+        mediaQuery.removeListener(sync);
+      };
+    }
+
+    return undefined;
   }, []);
 
   useEffect(() => {

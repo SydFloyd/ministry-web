@@ -1388,6 +1388,28 @@ h3 {
     background: #f2ebdd;
   }
 
+  .reaction-toggle-button {
+    color: #6f6654;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .reaction-toggle-button.is-idle {
+    color: #6f6654;
+  }
+
+  .reaction-toggle-button.is-active {
+    color: #d2ae48;
+  }
+
+  .reaction-toggle-count {
+    color: #5a5a5a;
+  }
+
+  .reaction-toggle-error {
+    color: #9b3f2a;
+  }
+
   .auth-label {
     color: #575046;
   }
