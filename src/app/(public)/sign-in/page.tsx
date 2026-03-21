@@ -58,20 +58,6 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
       <SiteHeader />
 
       <main className="content-shell">
-        <section className="panel">
-          <h1>Member Access</h1>
-          <p className="muted">
-            Public pages can remain open, while private pages require sign-up and ministry
-            approval.
-          </p>
-
-          <ul className="inline-list">
-            <li>Member routes require secure sign-in.</li>
-            <li>Approval is represented as pending, approved, or rejected.</li>
-            <li>Admins publish and manage content while members view and participate.</li>
-          </ul>
-        </section>
-
         {errorMessage ? <section className="panel auth-alert error">{errorMessage}</section> : null}
         {noticeMessage ? (
           <section className="panel auth-alert notice">{noticeMessage}</section>

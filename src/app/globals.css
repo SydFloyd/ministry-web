@@ -83,12 +83,12 @@ body::before,
 body::after {
   content: "";
   position: fixed;
-  top: 5.2rem;
-  bottom: 0.9rem;
+  top: 0;
+  bottom: 0;
   width: calc((100vw - var(--content-max-width)) / 2);
   background-image: url("/images/logo_background_zoom_out_2.png");
   background-repeat: no-repeat;
-  background-size: auto 100%;
+  background-size: auto 114%;
   background-position: center;
   opacity: 0.22;
   pointer-events: none;
@@ -945,8 +945,8 @@ h3 {
 }
 
 .prayer-toggle-icon {
-  width: 2.2rem;
-  height: 2.2rem;
+  width: 3.6rem;
+  height: 3.6rem;
   display: inline-block;
   background-color: currentColor;
   -webkit-mask-image: url("/images/praying_hands_by_edgar.svg");

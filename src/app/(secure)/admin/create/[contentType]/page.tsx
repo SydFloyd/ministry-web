@@ -8,73 +8,36 @@ import { requireAdminSession } from "@/lib/auth/guards";
 type ContentTypeConfig = {
   title: string;
   summary: string;
-  buildNotes: string[];
 };
 
 const contentTypeConfigs: Record<string, ContentTypeConfig> = {
   news: {
     title: "Create News Item",
     summary: "Publish ministry updates for all approved members.",
-    buildNotes: [
-      "Title, summary, and body fields are available now.",
-      "Publish toggle controls immediate visibility to members.",
-      "Successful publish redirects back to this composer with feedback.",
-    ],
   },
   "prayer-circle": {
     title: "Create Prayer Request Post",
     summary: "Publish a ministry-wide prayer focus post for the brotherhood.",
-    buildNotes: [
-      "Admin-authored prayer focus title and body.",
-      "Member prayer acknowledgements and engagement tracking.",
-      "This composer publishes immediately for approved members.",
-    ],
   },
   praise: {
     title: "Create Praise Post",
     summary: "Share answered-prayer testimonies and praise reports.",
-    buildNotes: [
-      "Admin-authored testimony title and story body.",
-      "Member praise participation tracking.",
-      "This composer publishes immediately for approved members.",
-    ],
   },
   "bible-trivia": {
     title: "Create Bible Trivia",
     summary: "Publish Bible trivia with text, number, and book-of-the-Bible answers.",
-    buildNotes: [
-      "Start with one question and add/remove up to 10 questions.",
-      "Each question supports text, number, or book-of-the-Bible answers.",
-      "Accepted answer variants are supported for each question.",
-      "Member submissions are scored in place with running success-rate bars.",
-    ],
   },
   events: {
     title: "Create Event",
     summary: "Publish calendar event records for members.",
-    buildNotes: [
-      "Create podcast and in-person fellowship events in one workflow.",
-      "Set start/end date-time with category tags.",
-      "Published events appear on the Calendar experience for members.",
-    ],
   },
   "encouragement-wall": {
     title: "Create Encouragement Wall Post",
     summary: "Publish encouragement posts and optional poll prompts.",
-    buildNotes: [
-      "Admin-authored encouragement posts.",
-      "Optional single-question poll per post.",
-      "Member comments and poll participation.",
-    ],
   },
   "birthdays-anniversaries": {
     title: "Create Birthday and Anniversary Post",
     summary: "Publish celebration highlights for birthdays and anniversaries.",
-    buildNotes: [
-      "Add birthdays and anniversaries with month/day sorting.",
-      "Optionally include year for milestone context.",
-      "Visibility controls allow privacy-aware celebration records.",
-    ],
   },
 };
 
@@ -580,14 +543,6 @@ export default async function CreateContentPage({
           </section>
         ) : null}
 
-        <section className="panel">
-          <h2>Planned Build Notes</h2>
-          <ul className="inline-list">
-            {config.buildNotes.map((note) => (
-              <li key={note}>{note}</li>
-            ))}
-          </ul>
-        </section>
       </main>
     </div>
   );
