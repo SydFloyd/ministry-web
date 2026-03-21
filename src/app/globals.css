@@ -1292,6 +1292,129 @@ h3 {
   }
 }
 
+/* Fallback palette for browsers that do not support color-mix (older mobile Safari/Android). */
+@supports not (color: color-mix(in srgb, white 50%, black)) {
+  :root {
+    --focus-ring: #ffd54a;
+  }
+
+  body {
+    background: #0a0a0a;
+  }
+
+  body::before,
+  body::after {
+    opacity: 0.18;
+    filter: brightness(0.58) contrast(1.08);
+  }
+
+  .site-header {
+    border-bottom: 1px solid #d2ae48;
+    background: #141414;
+  }
+
+  .brand-title,
+  .brand-subtitle,
+  .nav-link,
+  .nav-group-trigger,
+  .nav-group-link,
+  .nav-cta.button.secondary,
+  .nav-account-trigger.button.secondary {
+    color: #fff0b0;
+  }
+
+  .nav-group-menu {
+    border: 1px solid #d2ae48;
+    background: #1a1a1a;
+  }
+
+  .nav-link.is-active,
+  .nav-group-trigger.is-active,
+  .nav-group.is-current .nav-group-trigger,
+  .nav-group-link.is-active,
+  .nav-account-trigger.button.secondary.is-active {
+    color: #141414;
+    border-color: #ffebad;
+    background: #ffd54a;
+  }
+
+  .content-shell > h1,
+  .content-shell > h2,
+  .content-shell > h3,
+  .content-shell > section:not(.panel):not(.hero) > h1,
+  .content-shell > section:not(.panel):not(.hero) > h2,
+  .content-shell > section:not(.panel):not(.hero) > h3 {
+    color: #fff0b0;
+  }
+
+  .content-shell > p,
+  .content-shell > .muted,
+  .content-shell > section:not(.panel):not(.hero) > p,
+  .content-shell > section:not(.panel):not(.hero) > .muted {
+    color: #f7e8bc;
+  }
+
+  .hero {
+    background: #181818;
+    border: 1px solid #d2ae48;
+    color: #f8f4e8;
+  }
+
+  .panel {
+    background: #f8f6f1;
+    border: 1px solid #d2ae48;
+    color: #121212;
+  }
+
+  .panel .muted,
+  .panel-kicker {
+    color: #5a5a5a;
+  }
+
+  .button.primary {
+    color: #141414;
+    border-color: #ffebad;
+    background: #ffd54a;
+  }
+
+  .button.secondary {
+    color: #121212;
+    border-color: #d2ae48;
+    background: #f8f6f1;
+  }
+
+  .scripture-link {
+    color: inherit;
+    text-decoration-color: #d2ae48;
+  }
+
+  .hero-member-home .scripture-link {
+    color: #fff0b0;
+  }
+
+  .trivia-bar-fill {
+    background: #ffd54a;
+  }
+
+  @media (max-width: 760px) {
+    .nav-mobile-toggle {
+      border-color: #d2ae48;
+      background: #1a1a1a;
+      color: #fff0b0;
+    }
+
+    .nav-items {
+      border: 1px solid #d2ae48;
+      background: #1a1a1a;
+    }
+
+    .nav-group-menu {
+      border-left: 2px solid #d2ae48;
+      background: transparent;
+    }
+  }
+}
+
 @media (max-width: 1180px) {
   body::before,
   body::after {

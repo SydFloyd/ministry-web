@@ -66,8 +66,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
         <section className="auth-grid">
           <article className="panel">
             <h2>Sign In</h2>
-            <p className="muted">Existing members and admins can sign in here.</p>
-
+            
             <form className="auth-form" action="/api/auth/signin" method="post">
               <input type="hidden" name="next" value={safeNext} />
 
@@ -104,7 +103,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
           <article className="panel">
             <h2>Request Access</h2>
             <p className="muted">
-              New members can create an account. Access stays pending until approved by leadership.
+              Access stays pending until approved.
             </p>
 
             <form className="auth-form" action="/api/auth/signup" method="post">
