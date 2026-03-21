@@ -1,0 +1,22 @@
+Ministry Website Template
+
+Logo concept: Replace with client branding asset.
+
+Core Components
+ - Prayer requests with optional anonymization
+ - Bible trivia
+   - Weekly posts
+   - Flexible question counts
+   - Participation and accuracy stats
+ - Encouragement wall
+   - Admin posts, member comments
+   - Optional poll support
+ - Calendar and events
+ - Contact form
+ - Birthdays and anniversaries
+
+Optional Event Examples
+ - Podcast drop
+ - In-person fellowship
+ - Community meal
+ - Retreat or trip

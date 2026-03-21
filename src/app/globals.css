@@ -1,15 +1,15 @@
 :root {
-  --ink: #121212;
-  --ink-soft: #5a5a5a;
-  --canvas: #040404;
-  --canvas-deep: #121212;
-  --surface: #f2ebdd;
-  --surface-strong: #e7ddcc;
-  --surface-elevated: #f8f1e4;
-  --olive: #1a1a1a;
-  --bronze: #ffd54a;
-  --sand: #fff0b0;
-  --border: #d2ae48;
+  --ink: #1f2937;
+  --ink-soft: #4b5563;
+  --canvas: #f6f7f9;
+  --canvas-deep: #eef1f5;
+  --surface: #ffffff;
+  --surface-strong: #f6f8fb;
+  --surface-elevated: #ffffff;
+  --olive: #334155;
+  --bronze: #3b82f6;
+  --sand: #dbeafe;
+  --border: #d7dce5;
   --focus-ring: color-mix(in srgb, var(--bronze) 56%, white);
   --content-max-width: min(1100px, 92vw);
   --side-art-overlap: 9rem;
@@ -17,9 +17,9 @@
   --radius-md: 0.88rem;
   --radius-lg: 1.08rem;
   --radius-xl: 1.3rem;
-  --shadow-soft: 0 10px 22px rgb(0 0 0 / 0.24);
-  --shadow: 0 14px 30px rgb(0 0 0 / 0.32);
-  --shadow-strong: 0 22px 40px rgb(0 0 0 / 0.4);
+  --shadow-soft: 0 10px 22px rgb(17 24 39 / 0.08);
+  --shadow: 0 14px 30px rgb(17 24 39 / 0.12);
+  --shadow-strong: 0 22px 40px rgb(17 24 39 / 0.16);
   --space-1: 0.35rem;
   --space-2: 0.6rem;
   --space-3: 0.9rem;
@@ -49,16 +49,11 @@ body {
   background-color: var(--canvas);
   background:
     radial-gradient(
-      circle at 50% -18%,
-      color-mix(in srgb, var(--bronze) 22%, transparent),
-      transparent 44%
+      circle at 15% 10%,
+      color-mix(in srgb, var(--bronze) 12%, transparent),
+      transparent 38%
     ),
-    radial-gradient(
-      circle at 50% 118%,
-      color-mix(in srgb, var(--bronze) 14%, transparent),
-      transparent 58%
-    ),
-    linear-gradient(180deg, #020202, var(--canvas) 40%, var(--canvas-deep));
+    linear-gradient(160deg, var(--canvas), var(--canvas-deep));
   line-height: 1.58;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -66,46 +61,15 @@ body {
 
 body::before,
 body::after {
-  content: "";
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  width: max(14rem, calc((100vw - var(--content-max-width)) / 2 + var(--side-art-overlap)));
-  background-image: url("/images/logo_background_zoom_out_2.png");
-  background-repeat: no-repeat;
-  background-size: auto 102%;
-  background-position: center;
-  opacity: 0.28;
-  pointer-events: none;
-  z-index: 0;
-  filter: saturate(0.98) brightness(0.76) contrast(1.1);
-  -webkit-mask-image: linear-gradient(
-    to right,
-    rgb(0 0 0 / 1) 0%,
-    rgb(0 0 0 / 1) 60%,
-    rgb(0 0 0 / 0.78) 86%,
-    rgb(0 0 0 / 0) 100%
-  );
-  -webkit-mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-image: linear-gradient(
-    to right,
-    rgb(0 0 0 / 1) 0%,
-    rgb(0 0 0 / 1) 60%,
-    rgb(0 0 0 / 0.78) 86%,
-    rgb(0 0 0 / 0) 100%
-  );
-  mask-size: 100% 100%;
-  mask-repeat: no-repeat;
+  display: none;
 }
 
 body::before {
-  left: calc(var(--side-art-overlap) / -2);
+  left: 0;
 }
 
 body::after {
-  right: calc(var(--side-art-overlap) / -2);
-  transform: scaleX(-1);
+  right: 0;
 }
 
 ::selection {
@@ -136,9 +100,9 @@ a {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.92rem min(4vw, 2rem);
-  border-bottom: 1px solid color-mix(in srgb, var(--bronze) 62%, #333333);
-  background: linear-gradient(180deg, #0b0b0b, #161616);
-  box-shadow: 0 14px 28px rgb(0 0 0 / 0.42);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, #ffffff);
+  background: linear-gradient(180deg, var(--surface), var(--surface-strong));
+  box-shadow: 0 10px 24px rgb(17 24 39 / 0.08);
   backdrop-filter: blur(12px);
 }
 
@@ -156,7 +120,7 @@ a {
 }
 
 .brand-home:hover {
-  background: color-mix(in srgb, var(--bronze) 16%, transparent);
+  background: color-mix(in srgb, var(--surface-strong) 64%, #ffffff);
 }
 
 .brand-logo {
@@ -172,7 +136,7 @@ a {
 }
 
 .brand-title {
-  color: color-mix(in srgb, var(--sand) 88%, white);
+  color: var(--ink);
   font-family: var(--font-heading), Georgia, serif;
   font-size: clamp(1.1rem, 2.1vw, 1.4rem);
   font-weight: 700;
@@ -181,7 +145,7 @@ a {
 }
 
 .brand-subtitle {
-  color: color-mix(in srgb, var(--sand) 72%, #fff9e2);
+  color: var(--ink-soft);
   font-size: 0.86rem;
   letter-spacing: 0.03em;
 }
@@ -219,10 +183,10 @@ a {
 
 .nav-mobile-toggle {
   display: none;
-  border: 1px solid #d2ae48;
+  border: 1px solid #d7dce5;
   border-radius: 0.5rem;
-  background: #1a1a1a;
-  color: #fff0b0;
+  background: #ffffff;
+  color: #1f2937;
   border: 1px solid color-mix(in srgb, var(--bronze) 58%, #3a3a3a);
   border-radius: 0.5rem;
   background: color-mix(in srgb, var(--bronze) 14%, #131313);
@@ -286,7 +250,7 @@ a {
   border: 1px solid transparent;
   background: transparent;
   font-size: 0.94rem;
-  color: color-mix(in srgb, var(--sand) 82%, #fff9e5);
+  color: var(--ink);
   font-weight: 600;
   transition:
     color 0.18s ease,
@@ -296,9 +260,9 @@ a {
 }
 
 .nav-link:hover {
-  color: #fffdf0;
-  background: color-mix(in srgb, var(--bronze) 18%, transparent);
-  border-color: color-mix(in srgb, var(--bronze) 72%, #4a4a4a);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface-strong) 82%, white);
+  border-color: color-mix(in srgb, var(--border) 90%, white);
 }
 
 .nav-link.is-active {
@@ -345,7 +309,7 @@ a {
   background: transparent;
   padding: 0.4rem 0.72rem;
   font-size: 0.94rem;
-  color: color-mix(in srgb, var(--sand) 82%, #fff9e5);
+  color: var(--ink);
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -371,9 +335,9 @@ a {
 }
 
 .nav-group-trigger:hover {
-  color: #fffdf0;
-  background: color-mix(in srgb, var(--bronze) 18%, transparent);
-  border-color: color-mix(in srgb, var(--bronze) 72%, #4a4a4a);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface-strong) 82%, white);
+  border-color: color-mix(in srgb, var(--border) 90%, white);
 }
 
 .nav-group-trigger.is-active,
@@ -397,12 +361,12 @@ a {
   display: none;
   gap: 0.24rem;
   padding: 0.44rem;
-  border: 1px solid color-mix(in srgb, var(--bronze) 62%, #333333);
+  border: 1px solid color-mix(in srgb, var(--border) 90%, white);
   border-radius: 0.86rem;
-  background: linear-gradient(180deg, #101010, #181818);
+  background: linear-gradient(180deg, var(--surface), var(--surface-strong));
   box-shadow:
-    0 18px 30px rgb(0 0 0 / 0.44),
-    inset 0 1px 0 color-mix(in srgb, var(--sand) 22%, transparent);
+    0 14px 24px rgb(17 24 39 / 0.12),
+    inset 0 1px 0 color-mix(in srgb, white 70%, transparent);
   animation: nav-float-in 0.16s ease;
   z-index: 50;
 }
@@ -414,7 +378,7 @@ a {
 .nav-group-link {
   border-radius: 0.45rem;
   padding: 0.44rem 0.56rem;
-  color: color-mix(in srgb, var(--sand) 82%, #fff9e5);
+  color: var(--ink);
   font-size: 0.9rem;
   font-weight: 600;
   border: 1px solid transparent;
@@ -422,9 +386,9 @@ a {
 }
 
 .nav-group-link:hover {
-  color: #fffdf0;
-  border-color: color-mix(in srgb, var(--bronze) 72%, #4a4a4a);
-  background: color-mix(in srgb, var(--bronze) 18%, transparent);
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--border) 90%, white);
+  background: color-mix(in srgb, var(--surface-strong) 82%, white);
 }
 
 .nav-group-link.is-active {
@@ -446,9 +410,9 @@ a {
 
 .nav-account-trigger.button.secondary {
   border-width: 1px;
-  color: color-mix(in srgb, var(--sand) 82%, #fff9e5);
-  border-color: color-mix(in srgb, var(--bronze) 62%, #333333);
-  background: color-mix(in srgb, var(--bronze) 10%, #161616);
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--border) 90%, white);
+  background: color-mix(in srgb, var(--surface) 94%, white);
   box-shadow: none;
   transform: none;
   padding: 0.4rem 0.72rem;
@@ -468,21 +432,21 @@ a {
 
 .nav-account-trigger.button.secondary:hover {
   transform: none;
-  color: color-mix(in srgb, var(--sand) 82%, #fff9e5);
-  border-color: color-mix(in srgb, var(--bronze) 72%, #4a4a4a);
-  background: color-mix(in srgb, var(--bronze) 18%, #131313);
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--border) 90%, white);
+  background: color-mix(in srgb, var(--surface-strong) 82%, white);
 }
 
 .nav-cta.button.secondary {
   padding: 0.44rem 0.82rem;
-  color: color-mix(in srgb, var(--sand) 82%, #fff9e5);
-  border-color: color-mix(in srgb, var(--bronze) 62%, #333333);
-  background: color-mix(in srgb, var(--bronze) 10%, #161616);
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--border) 90%, white);
+  background: color-mix(in srgb, var(--surface) 94%, white);
 }
 
 .nav-cta.button.secondary:hover {
-  background: color-mix(in srgb, var(--bronze) 18%, #131313);
-  border-color: color-mix(in srgb, var(--bronze) 72%, #4a4a4a);
+  background: color-mix(in srgb, var(--surface-strong) 82%, white);
+  border-color: color-mix(in srgb, var(--border) 90%, white);
 }
 
 .content-shell {
@@ -498,15 +462,15 @@ a {
 .content-shell > section:not(.panel):not(.hero) > h1,
 .content-shell > section:not(.panel):not(.hero) > h2,
 .content-shell > section:not(.panel):not(.hero) > h3 {
-  color: color-mix(in srgb, var(--sand) 90%, #fffdf1);
-  text-shadow: 0 1px 10px rgb(0 0 0 / 0.42);
+  color: var(--ink);
+  text-shadow: none;
 }
 
 .content-shell > p,
 .content-shell > .muted,
 .content-shell > section:not(.panel):not(.hero) > p,
 .content-shell > section:not(.panel):not(.hero) > .muted {
-  color: color-mix(in srgb, var(--sand) 82%, #fff7dd);
+  color: var(--ink-soft);
 }
 
 .dashboard-shell {
@@ -515,16 +479,16 @@ a {
 }
 
 .hero {
-  color: #f8f4e8;
+  color: var(--ink);
   border-radius: var(--radius-xl);
-  border: 1px solid color-mix(in srgb, var(--sand) 20%, transparent);
-  box-shadow: var(--shadow-strong);
+  border: 1px solid color-mix(in srgb, var(--border) 90%, white);
+  box-shadow: var(--shadow);
   padding: clamp(1.45rem, 4.2vw, 2.55rem);
   background:
     linear-gradient(
       140deg,
-      color-mix(in srgb, var(--olive) 94%, black 8%),
-      color-mix(in srgb, var(--ink) 82%, black 18%)
+      color-mix(in srgb, var(--surface) 94%, white),
+      color-mix(in srgb, var(--surface-strong) 86%, white)
     );
 }
 
@@ -536,13 +500,13 @@ a {
   background:
     radial-gradient(
       circle at 86% 10%,
-      color-mix(in srgb, var(--bronze) 30%, transparent),
+      color-mix(in srgb, var(--bronze) 18%, transparent),
       transparent 48%
     ),
     linear-gradient(
       140deg,
-      color-mix(in srgb, var(--olive) 94%, black 8%),
-      color-mix(in srgb, var(--ink) 82%, black 18%)
+      color-mix(in srgb, var(--surface) 94%, white),
+      color-mix(in srgb, var(--surface-strong) 86%, white)
     );
 }
 
@@ -551,7 +515,7 @@ a {
 }
 
 .eyebrow {
-  color: color-mix(in srgb, var(--sand) 80%, white);
+  color: color-mix(in srgb, var(--ink-soft) 90%, white);
   text-transform: uppercase;
   letter-spacing: 0.09em;
   font-size: 0.72rem;
@@ -1026,12 +990,12 @@ h3 {
 }
 
 .hero-member-home .scripture-link {
-  color: color-mix(in srgb, var(--sand) 88%, white);
-  text-decoration-color: color-mix(in srgb, var(--sand) 72%, transparent);
+  color: color-mix(in srgb, var(--ink) 92%, white);
+  text-decoration-color: color-mix(in srgb, var(--bronze) 44%, transparent);
 }
 
 .hero-member-home .scripture-link:hover {
-  color: #fff;
+  color: var(--ink);
 }
 
 .scripture-trigger:focus-visible {
@@ -1460,22 +1424,21 @@ h3 {
 /* Fallback palette for browsers that do not support color-mix (older mobile Safari/Android). */
 @supports not (color: color-mix(in srgb, white 50%, black)) {
   :root {
-    --focus-ring: #ffd54a;
+    --focus-ring: #3b82f6;
   }
 
   body {
-    background: #0a0a0a;
+    background: #f6f7f9;
   }
 
   body::before,
   body::after {
-    opacity: 0.24;
-    filter: brightness(0.68) contrast(1.1);
+    display: none;
   }
 
   .site-header {
-    border-bottom: 1px solid #d2ae48;
-    background: #141414;
+    border-bottom: 1px solid #d7dce5;
+    background: #ffffff;
   }
 
   .brand-title,
@@ -1485,12 +1448,12 @@ h3 {
   .nav-group-link,
   .nav-cta.button.secondary,
   .nav-account-trigger.button.secondary {
-    color: #fff0b0;
+    color: #1f2937;
   }
 
   .nav-group-menu {
-    border: 1px solid #d2ae48;
-    background: #1a1a1a;
+    border: 1px solid #d7dce5;
+    background: #ffffff;
   }
 
   .nav-link.is-active,
@@ -1498,9 +1461,9 @@ h3 {
   .nav-group.is-current .nav-group-trigger,
   .nav-group-link.is-active,
   .nav-account-trigger.button.secondary.is-active {
-    color: #141414;
-    border-color: #ffebad;
-    background: #ffd54a;
+    color: #ffffff;
+    border-color: #2563eb;
+    background: #3b82f6;
   }
 
   .content-shell > h1,
@@ -1520,15 +1483,15 @@ h3 {
   }
 
   .hero {
-    background: #181818;
-    border: 1px solid #d2ae48;
-    color: #f8f4e8;
+    background: #ffffff;
+    border: 1px solid #d7dce5;
+    color: #1f2937;
   }
 
   .panel {
-    background: #f2ebdd;
-    border: 1px solid #d2ae48;
-    color: #121212;
+    background: #ffffff;
+    border: 1px solid #d7dce5;
+    color: #1f2937;
   }
 
   .panel .muted,
@@ -1537,15 +1500,15 @@ h3 {
   }
 
   .button.primary {
-    color: #141414;
-    border-color: #ffebad;
-    background: #ffd54a;
+    color: #ffffff;
+    border-color: #2563eb;
+    background: #3b82f6;
   }
 
   .button.secondary {
-    color: #121212;
-    border-color: #d2ae48;
-    background: #f2ebdd;
+    color: #1f2937;
+    border-color: #d7dce5;
+    background: #ffffff;
   }
 
   .reaction-toggle-button {
@@ -1611,35 +1574,35 @@ h3 {
   }
 
   .hero-member-home .scripture-link {
-    color: #fff0b0;
+    color: #1f2937;
   }
 
   .trivia-bar-fill {
-    background: #ffd54a;
+    background: #3b82f6;
   }
 
   @media (max-width: 980px) {
     .nav-mobile-toggle {
-      border-color: #d2ae48;
-      background: #1a1a1a;
-      color: #fff0b0;
+      border-color: #d7dce5;
+      background: #ffffff;
+      color: #1f2937;
     }
 
     .nav-mobile-shell > .nav-items {
-      border: 1px solid #d2ae48;
-      background: #1a1a1a;
+      border: 1px solid #d7dce5;
+      background: #ffffff;
     }
 
     .nav-group-menu {
-      border-left: 2px solid #d2ae48;
+      border-left: 2px solid #d7dce5;
       background: transparent;
     }
 
     .nav-group-mobile > .nav-account-trigger,
     .nav-group-mobile > .nav-account-trigger.button.secondary {
-      color: #fff0b0;
-      background: #1a1a1a;
-      border-color: #d2ae48;
+      color: #1f2937;
+      background: #ffffff;
+      border-color: #d7dce5;
     }
   }
 }
@@ -1684,12 +1647,12 @@ h3 {
 
   .nav-mobile-shell > .nav-mobile-toggle {
     display: inline-flex;
-    border: 1px solid #ffd54a;
-    background: #101010;
-    color: #ffd54a;
+    border: 1px solid #d7dce5;
+    background: #ffffff;
+    color: #1f2937;
     box-shadow:
-      inset 0 0 0 1px rgb(255 213 74 / 0.24),
-      0 10px 20px rgb(0 0 0 / 0.3);
+      inset 0 0 0 1px rgb(255 255 255 / 0.8),
+      0 10px 20px rgb(17 24 39 / 0.08);
   }
 
   .nav-mobile-shell > .nav-items {
@@ -1699,12 +1662,12 @@ h3 {
     right: 0;
     z-index: 80;
     width: min(360px, 92vw);
-    border: 1px solid color-mix(in srgb, var(--bronze) 62%, #3a3a3a);
+    border: 1px solid color-mix(in srgb, var(--border) 90%, white);
     border-radius: 0.88rem;
-    background: linear-gradient(180deg, #101010, #181818);
+    background: linear-gradient(180deg, var(--surface), var(--surface-strong));
     box-shadow:
-      0 18px 28px rgb(0 0 0 / 0.4),
-      inset 0 1px 0 color-mix(in srgb, var(--sand) 20%, transparent);
+      0 18px 28px rgb(17 24 39 / 0.1),
+      inset 0 1px 0 color-mix(in srgb, white 70%, transparent);
     padding: 0.5rem;
   }
 
@@ -1790,13 +1753,13 @@ h3 {
   .nav-account-trigger.button.secondary {
     width: 100%;
     border-radius: 0.68rem;
-    background: #1a1a1a;
-    background: color-mix(in srgb, var(--bronze) 10%, #161616);
-    border-color: #d2ae48;
-    border-color: color-mix(in srgb, var(--bronze) 62%, #333333);
+    background: #ffffff;
+    background: color-mix(in srgb, var(--surface) 94%, white);
+    border-color: #d7dce5;
+    border-color: color-mix(in srgb, var(--border) 90%, white);
     box-shadow: none;
-    color: #fff0b0;
-    color: color-mix(in srgb, var(--sand) 82%, #fff9e5);
+    color: #1f2937;
+    color: var(--ink);
     -webkit-text-fill-color: currentColor;
     justify-content: space-between;
     transform: none;
@@ -1805,13 +1768,13 @@ h3 {
 
   .nav-group-mobile > .nav-account-trigger.button.secondary:hover,
   .nav-group-mobile > .nav-account-trigger.button.secondary:focus-visible {
-    color: #fff0b0;
-    color: color-mix(in srgb, var(--sand) 82%, #fff9e5);
+    color: #1f2937;
+    color: var(--ink);
     -webkit-text-fill-color: currentColor;
-    border-color: #d2ae48;
-    border-color: color-mix(in srgb, var(--bronze) 72%, #4a4a4a);
-    background: #1a1a1a;
-    background: color-mix(in srgb, var(--bronze) 16%, #131313);
+    border-color: #d7dce5;
+    border-color: color-mix(in srgb, var(--border) 90%, white);
+    background: #ffffff;
+    background: color-mix(in srgb, var(--surface-strong) 82%, white);
   }
 
   .nav-group-link {

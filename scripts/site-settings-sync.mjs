@@ -140,14 +140,14 @@ async function main() {
     process.env.NEXT_PUBLIC_SITE_TAGLINE,
     envLocalPath,
     "NEXT_PUBLIC_SITE_TAGLINE",
-    "Building men who stand in Christ",
+    "Growing in Christ together",
   );
   const logoPath = normalizePublicAssetPath(
     resolveSetting(
       process.env.NEXT_PUBLIC_SITE_LOGO_PATH,
       envLocalPath,
       "NEXT_PUBLIC_SITE_LOGO_PATH",
-      "/images/logo_big3.png",
+      "/images/logo_placeholder.svg",
     ),
   );
   const logoAlt = resolveSetting(

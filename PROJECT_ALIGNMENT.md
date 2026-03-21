@@ -1,10 +1,10 @@
-# Anointed Men Ministries - Project Alignment
+# Ministry Web Starter - Project Alignment
 
 This document exists to keep this work spiritually grounded, technically wise, and consistent across future sessions.
 
 ## Mission
 
-Build a website that helps men grow in Christ through prayer, Scripture, fellowship, and practical encouragement.
+Build a website that helps people grow in Christ through prayer, Scripture, fellowship, and practical encouragement.
 
 ## Core Commitment
 
@@ -28,14 +28,14 @@ That means:
 
 ## Voice and Tone
 
-- Strong, humble, brotherly, hopeful.
+- Strong, humble, hopeful.
 - Encouraging, never performative.
 - Direct and warm, not flashy.
 
 ## Audience
 
-- Men seeking spiritual growth.
-- Men needing prayer, accountability, and community.
+- People seeking spiritual growth.
+- People needing prayer, accountability, and community.
 - Church members and visitors looking for events and connection.
 
 ## Initial Feature Priorities (MVP)
@@ -59,7 +59,7 @@ That means:
 
 ## Definition of Success
 
-- Men can easily ask for prayer and receive encouragement.
+- People can easily ask for prayer and receive encouragement.
 - Event participation and fellowship become easier to sustain.
 - The site feels trustworthy, uplifting, and Christ-centered.
 - Volunteers can maintain and improve it without confusion.

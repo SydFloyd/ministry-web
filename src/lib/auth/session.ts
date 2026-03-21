@@ -10,8 +10,8 @@ import {
   type MemberRole,
 } from "@/lib/auth/constants";
 
-const issuer = "anointed-men-ministries";
-const audience = "anointed-men-web";
+const issuer = "ministry-web";
+const audience = "ministry-web-app";
 
 type SessionInput = {
   memberId: string;

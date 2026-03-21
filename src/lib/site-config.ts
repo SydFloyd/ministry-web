@@ -17,7 +17,7 @@ function normalizeNonEmpty(value: string | undefined, fallback: string) {
 function normalizePublicAssetPath(value: string) {
   const normalized = value.trim();
   if (!normalized) {
-    return "/images/logo_big3.png";
+    return "/images/logo_placeholder.svg";
   }
 
   if (normalized.startsWith("/")) {
@@ -51,10 +51,10 @@ export function getSiteSettingsFromEnv(): SiteSettings {
   const siteShortName = normalizeNonEmpty(process.env.NEXT_PUBLIC_SITE_SHORT_NAME, siteName);
   const siteTagline = normalizeNonEmpty(
     process.env.NEXT_PUBLIC_SITE_TAGLINE,
-    "Building men who stand in Christ",
+    "Growing in Christ together",
   );
   const logoPath = normalizePublicAssetPath(
-    normalizeNonEmpty(process.env.NEXT_PUBLIC_SITE_LOGO_PATH, "/images/logo_big3.png"),
+    normalizeNonEmpty(process.env.NEXT_PUBLIC_SITE_LOGO_PATH, "/images/logo_placeholder.svg"),
   );
   const logoAlt = normalizeNonEmpty(process.env.NEXT_PUBLIC_SITE_LOGO_ALT, `${siteShortName} logo`);
   const metadataBaseUrl = normalizeAbsoluteUrl(
@@ -63,7 +63,7 @@ export function getSiteSettingsFromEnv(): SiteSettings {
   const contactInfoEmail =
     normalizeEmail(process.env.SITE_CONTACT_INFO_EMAIL ?? "") || "info@example.org";
   const contactDevelopersEmail =
-    normalizeEmail(process.env.SITE_CONTACT_DEVELOPERS_EMAIL ?? "") || "developers@example.org";
+    normalizeEmail(process.env.SITE_CONTACT_DEVELOPERS_EMAIL ?? "") || "support@example.org";
 
   return {
     siteName,
