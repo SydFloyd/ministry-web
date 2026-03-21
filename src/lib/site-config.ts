@@ -17,7 +17,7 @@ function normalizeNonEmpty(value: string | undefined, fallback: string) {
 function normalizePublicAssetPath(value: string) {
   const normalized = value.trim();
   if (!normalized) {
-    return "/images/logo_big2.png";
+    return "/images/logo_big3.png";
   }
 
   if (normalized.startsWith("/")) {
@@ -54,7 +54,7 @@ export function getSiteSettingsFromEnv(): SiteSettings {
     "Building men who stand in Christ",
   );
   const logoPath = normalizePublicAssetPath(
-    normalizeNonEmpty(process.env.NEXT_PUBLIC_SITE_LOGO_PATH, "/images/logo_big2.png"),
+    normalizeNonEmpty(process.env.NEXT_PUBLIC_SITE_LOGO_PATH, "/images/logo_big3.png"),
   );
   const logoAlt = normalizeNonEmpty(process.env.NEXT_PUBLIC_SITE_LOGO_ALT, `${siteShortName} logo`);
   const metadataBaseUrl = normalizeAbsoluteUrl(
