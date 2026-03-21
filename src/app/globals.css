@@ -1549,9 +1549,12 @@ h3 {
 
   .nav-mobile-shell > .nav-mobile-toggle {
     display: inline-flex;
-    border-color: color-mix(in srgb, var(--bronze) 58%, #3a3a3a);
-    background: color-mix(in srgb, var(--bronze) 16%, #131313);
-    box-shadow: 0 10px 20px rgb(0 0 0 / 0.26);
+    border: 1px solid #ffd54a;
+    background: #101010;
+    color: #ffd54a;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 213 74 / 0.24),
+      0 10px 20px rgb(0 0 0 / 0.3);
   }
 
   .nav-mobile-shell > .nav-items {
@@ -1599,7 +1602,7 @@ h3 {
   }
 
   .nav-group-menu {
-    display: grid;
+    display: none;
     position: static;
     margin: 0.16rem 0 0.28rem 0.5rem;
     min-width: 0;
@@ -1610,6 +1613,11 @@ h3 {
     border-radius: 0;
     background: transparent;
     padding: 0.1rem 0 0.1rem 0.34rem;
+  }
+
+  .nav-group.is-open .nav-group-menu,
+  .nav-group:focus-within .nav-group-menu {
+    display: grid;
   }
 
   .nav-account .nav-group-menu {
