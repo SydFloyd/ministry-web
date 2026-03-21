@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type TouchEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 type PrayerCircleReactionToggleProps = {
   postId: number;
@@ -18,7 +18,6 @@ export function PrayerCircleReactionToggle({
   initialHasReacted,
   initialReactionCount,
 }: PrayerCircleReactionToggleProps) {
-  const touchHandledRef = useRef(false);
   const [hasReacted, setHasReacted] = useState(initialHasReacted);
   const [reactionCount, setReactionCount] = useState(initialReactionCount);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -74,31 +73,25 @@ export function PrayerCircleReactionToggle({
     }
   }
 
-  function handleTouchEnd(event: TouchEvent<HTMLButtonElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    touchHandledRef.current = true;
-    void handleToggle();
-  }
-
-  function handleClick() {
-    if (touchHandledRef.current) {
-      touchHandledRef.current = false;
-      return;
-    }
-
     void handleToggle();
   }
 
   return (
-    <div className="post-reaction-toggle">
+    <form
+      action="/api/prayer-circle/react"
+      className="post-reaction-toggle"
+      method="post"
+      onSubmit={handleSubmit}
+    >
+      <input name="postId" type="hidden" value={postId} />
       <button
         aria-label={hasReacted ? "Unmark prayer participation" : "Mark in prayer"}
         className={`reaction-toggle-button ${hasReacted ? "is-active" : "is-idle"}`}
         disabled={isSubmitting}
-        onClick={handleClick}
-        onTouchEnd={handleTouchEnd}
         title={tooltipText}
-        type="button"
+        type="submit"
       >
         <span aria-hidden="true" className="prayer-toggle-icon" />
       </button>
@@ -110,6 +103,6 @@ export function PrayerCircleReactionToggle({
           {errorMessage}
         </span>
       ) : null}
-    </div>
+    </form>
   );
 }

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { FocusEvent, TouchEvent } from "react";
-import { useEffect, useRef, useState } from "react";
+import type { FocusEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 type LinkNavItem = {
   type: "link";
@@ -35,9 +35,13 @@ type SiteHeaderNavProps = {
 export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps) {
   const navRef = useRef<HTMLElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
-  const mobileToggleTouchRef = useRef(false);
   const [openGroupLabel, setOpenGroupLabel] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const isClientReady = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const [isHoverCapablePointer, setIsHoverCapablePointer] = useState(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return false;
@@ -46,6 +50,7 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
     return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   });
   const pathname = usePathname() ?? "/";
+  const isAccountOpen = accountMenu ? !isClientReady || openGroupLabel === accountMenu.label : false;
 
   function isHrefActive(href: string) {
     if (href === "/") {
@@ -140,21 +145,6 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
     });
   }
 
-  function handleMobileToggleTouch(event: TouchEvent<HTMLButtonElement>) {
-    event.preventDefault();
-    mobileToggleTouchRef.current = true;
-    toggleMobileMenu();
-  }
-
-  function handleMobileToggleClick() {
-    if (mobileToggleTouchRef.current) {
-      mobileToggleTouchRef.current = false;
-      return;
-    }
-
-    toggleMobileMenu();
-  }
-
   function handleGroupMouseEnter(label: string) {
     if (!isHoverCapablePointer) {
       return;
@@ -202,14 +192,17 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
   }
 
   return (
-    <nav className="nav-links" aria-label="Primary" ref={navRef}>
+    <nav
+      className={`nav-links${isClientReady ? " is-hydrated" : ""}`}
+      aria-label="Primary"
+      ref={navRef}
+    >
       <button
         type="button"
         className="nav-mobile-toggle"
         aria-expanded={isMobileMenuOpen}
         aria-label="Toggle navigation menu"
-        onClick={handleMobileToggleClick}
-        onTouchEnd={handleMobileToggleTouch}
+        onClick={toggleMobileMenu}
       >
         <span className="sr-only">Menu</span>
         <span className={`hamburger${isMobileMenuOpen ? " is-open" : ""}`} aria-hidden="true">
@@ -219,7 +212,7 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
         </span>
       </button>
 
-      <div className={`nav-items${isMobileMenuOpen ? " is-open" : ""}`}>
+      <div className={`nav-items${isClientReady ? " is-hydrated" : ""}${isMobileMenuOpen ? " is-open" : ""}`}>
         {navItems.map((item) => {
           if (item.type === "link") {
             const isActive = isHrefActive(item.href);
@@ -238,10 +231,11 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
           }
 
           const isGroupActive = item.items.some((groupLink) => isHrefActive(groupLink.href));
+          const isGroupOpen = !isClientReady || openGroupLabel === item.label;
 
           return (
             <div
-              className={`nav-group${openGroupLabel === item.label ? " is-open" : ""}${isGroupActive ? " is-current" : ""}`}
+              className={`nav-group${isGroupOpen ? " is-open" : ""}${isGroupActive ? " is-current" : ""}`}
               key={item.label}
               onBlur={(event) => handleGroupBlur(item.label, event)}
               onFocus={() => handleGroupFocus(item.label)}
@@ -251,12 +245,12 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
               <button
                 type="button"
                 className={`nav-group-trigger${isGroupActive ? " is-active" : ""}`}
-                aria-expanded={openGroupLabel === item.label}
+                aria-expanded={isGroupOpen}
                 onClick={() => handleGroupTriggerClick(item.label)}
               >
                 {item.label}
               </button>
-              {openGroupLabel === item.label ? (
+              {isGroupOpen ? (
                 <div className="nav-group-menu">
                   {item.items.map((link) => {
                     const isGroupLinkActive = isHrefActive(link.href);
@@ -280,7 +274,7 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
         })}
         {accountMenu ? (
           <div
-            className={`nav-group nav-account${openGroupLabel === accountMenu.label ? " is-open" : ""}${isHrefActive(accountMenu.settingsHref) ? " is-current" : ""}`}
+            className={`nav-group nav-account${isAccountOpen ? " is-open" : ""}${isHrefActive(accountMenu.settingsHref) ? " is-current" : ""}`}
             onBlur={(event) => handleGroupBlur(accountMenu.label, event)}
             onFocus={() => handleGroupFocus(accountMenu.label)}
             onMouseEnter={() => handleGroupMouseEnter(accountMenu.label)}
@@ -289,12 +283,12 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
             <button
               type="button"
               className={`button secondary nav-group-trigger nav-account-trigger${isHrefActive(accountMenu.settingsHref) ? " is-active" : ""}`}
-              aria-expanded={openGroupLabel === accountMenu.label}
+              aria-expanded={isAccountOpen}
               onClick={() => handleGroupTriggerClick(accountMenu.label)}
             >
               {accountMenu.label}
             </button>
-            {openGroupLabel === accountMenu.label ? (
+            {isAccountOpen ? (
               <div className="nav-group-menu">
                 <Link
                   className={`nav-group-link${isHrefActive(accountMenu.settingsHref) ? " is-active" : ""}`}

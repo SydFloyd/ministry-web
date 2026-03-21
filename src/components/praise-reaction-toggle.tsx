@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type TouchEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 type PraiseReactionToggleProps = {
   postId: number;
@@ -18,7 +18,6 @@ export function PraiseReactionToggle({
   initialHasReacted,
   initialReactionCount,
 }: PraiseReactionToggleProps) {
-  const touchHandledRef = useRef(false);
   const [hasReacted, setHasReacted] = useState(initialHasReacted);
   const [reactionCount, setReactionCount] = useState(initialReactionCount);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -74,31 +73,20 @@ export function PraiseReactionToggle({
     }
   }
 
-  function handleTouchEnd(event: TouchEvent<HTMLButtonElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    touchHandledRef.current = true;
-    void handleToggle();
-  }
-
-  function handleClick() {
-    if (touchHandledRef.current) {
-      touchHandledRef.current = false;
-      return;
-    }
-
     void handleToggle();
   }
 
   return (
-    <div className="post-reaction-toggle">
+    <form action="/api/praise/react" className="post-reaction-toggle" method="post" onSubmit={handleSubmit}>
+      <input name="postId" type="hidden" value={postId} />
       <button
         aria-label={hasReacted ? "Unmark praise participation" : "Mark in praise"}
         className={`reaction-toggle-button ${hasReacted ? "is-active" : "is-idle"}`}
         disabled={isSubmitting}
-        onClick={handleClick}
-        onTouchEnd={handleTouchEnd}
         title={tooltipText}
-        type="button"
+        type="submit"
       >
         <svg aria-hidden="true" className="praise-toggle-icon" viewBox="0 0 24 24">
           <path
@@ -119,6 +107,6 @@ export function PraiseReactionToggle({
           {errorMessage}
         </span>
       ) : null}
-    </div>
+    </form>
   );
 }
