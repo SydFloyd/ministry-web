@@ -1631,6 +1631,13 @@ h3 {
       border-left: 2px solid #d2ae48;
       background: transparent;
     }
+
+    .nav-group-mobile > .nav-account-trigger,
+    .nav-group-mobile > .nav-account-trigger.button.secondary {
+      color: #fff0b0;
+      background: #1a1a1a;
+      border-color: #d2ae48;
+    }
   }
 }
 
@@ -1786,6 +1793,11 @@ h3 {
     justify-content: space-between;
     transform: none;
     padding: 0.52rem 0.62rem;
+  }
+
+  .nav-group-mobile > .nav-account-trigger,
+  .nav-group-mobile > .nav-account-trigger.button.secondary {
+    color: color-mix(in srgb, var(--sand) 82%, #fff9e5);
   }
 
   .nav-group-link {
