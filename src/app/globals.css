@@ -3,9 +3,9 @@
   --ink-soft: #5a5a5a;
   --canvas: #040404;
   --canvas-deep: #121212;
-  --surface: #f8f6f1;
-  --surface-strong: #ede9df;
-  --surface-elevated: #ffffff;
+  --surface: #f2ebdd;
+  --surface-strong: #e7ddcc;
+  --surface-elevated: #f8f1e4;
   --olive: #1a1a1a;
   --bronze: #ffd54a;
   --sand: #fff0b0;
@@ -630,23 +630,13 @@ h3 {
 .button.secondary {
   color: var(--ink);
   border-color: color-mix(in srgb, var(--border) 78%, #e8e4d9);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--surface-elevated) 98%, white),
-      color-mix(in srgb, var(--surface) 90%, white)
-    );
+  background: linear-gradient(180deg, var(--surface-elevated), var(--surface));
   box-shadow: inset 0 1px 0 color-mix(in srgb, white 75%, transparent);
 }
 
 .button.secondary:hover {
   border-color: color-mix(in srgb, var(--bronze) 44%, var(--border));
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--surface-elevated) 98%, white),
-      color-mix(in srgb, var(--surface-strong) 60%, white)
-    );
+  background: linear-gradient(180deg, var(--surface), var(--surface-strong));
 }
 
 .button.secondary.is-selected {
@@ -681,13 +671,9 @@ h3 {
 }
 
 .panel {
-  border: 1px solid color-mix(in srgb, var(--border) 72%, #e8e4d9);
+  border: 1px solid color-mix(in srgb, var(--border) 72%, var(--surface-strong));
   border-radius: var(--radius-lg);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--surface-elevated) 98%, white),
-    color-mix(in srgb, var(--surface) 92%, white)
-  );
+  background: linear-gradient(180deg, var(--surface-elevated), var(--surface));
   box-shadow:
     var(--shadow),
     inset 0 1px 0 color-mix(in srgb, white 65%, transparent);
@@ -716,7 +702,7 @@ h3 {
 }
 
 .panel-secondary {
-  border-color: color-mix(in srgb, var(--border) 78%, white);
+  border-color: color-mix(in srgb, var(--border) 78%, var(--surface-elevated));
 }
 
 .muted {
@@ -1380,7 +1366,7 @@ h3 {
   }
 
   .panel {
-    background: #f8f6f1;
+    background: #f2ebdd;
     border: 1px solid #d2ae48;
     color: #121212;
   }
@@ -1399,7 +1385,7 @@ h3 {
   .button.secondary {
     color: #121212;
     border-color: #d2ae48;
-    background: #f8f6f1;
+    background: #f2ebdd;
   }
 
   .scripture-link {

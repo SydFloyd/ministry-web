@@ -82,8 +82,8 @@ export default async function HomePage() {
 
         <main className="content-shell narrow">
           <section className="hero hero-public-home">
-            <p className="eyebrow">{siteSettings.siteName}</p>
-            <h1>A private ministry space for prayer, Scripture, and fellowship.</h1>
+            {/* <p className="eyebrow">{siteSettings.siteName}</p> */}
+            <h1>{siteSettings.siteName}</h1>
             <p className="lead">
               <ScriptureText text="Behold, how good and pleasant it is when brothers dwell in unity! (Psalm 133:1)" />
             </p>
