@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { FocusEvent } from "react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type LinkNavItem = {
   type: "link";
@@ -37,11 +37,6 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
   const closeTimerRef = useRef<number | null>(null);
   const [openGroupLabel, setOpenGroupLabel] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const isClientReady = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
   const [isHoverCapablePointer, setIsHoverCapablePointer] = useState(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return false;
@@ -50,7 +45,7 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
     return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   });
   const pathname = usePathname() ?? "/";
-  const isAccountOpen = accountMenu ? !isClientReady || openGroupLabel === accountMenu.label : false;
+  const isAccountOpen = accountMenu ? openGroupLabel === accountMenu.label : false;
 
   function isHrefActive(href: string) {
     if (href === "/") {
@@ -192,11 +187,7 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
   }
 
   return (
-    <nav
-      className={`nav-links${isClientReady ? " is-hydrated" : ""}`}
-      aria-label="Primary"
-      ref={navRef}
-    >
+    <nav className="nav-links" aria-label="Primary" ref={navRef}>
       <button
         type="button"
         className="nav-mobile-toggle"
@@ -212,7 +203,7 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
         </span>
       </button>
 
-      <div className={`nav-items${isClientReady ? " is-hydrated" : ""}${isMobileMenuOpen ? " is-open" : ""}`}>
+      <div className={`nav-items${isMobileMenuOpen ? " is-open" : ""}`}>
         {navItems.map((item) => {
           if (item.type === "link") {
             const isActive = isHrefActive(item.href);
@@ -231,7 +222,7 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
           }
 
           const isGroupActive = item.items.some((groupLink) => isHrefActive(groupLink.href));
-          const isGroupOpen = !isClientReady || openGroupLabel === item.label;
+          const isGroupOpen = openGroupLabel === item.label;
 
           return (
             <div
