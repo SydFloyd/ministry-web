@@ -215,74 +215,108 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
 
             const isGroupActive = item.items.some((groupLink) => isHrefActive(groupLink.href));
             const isGroupOpen = openGroupLabel === item.label;
+            const groupLinks = item.items.map((link) => {
+              const isGroupLinkActive = isHrefActive(link.href);
+
+              return (
+                <Link
+                  key={link.href}
+                  className={`nav-group-link${isGroupLinkActive ? " is-active" : ""}`}
+                  href={link.href}
+                  aria-current={isGroupLinkActive ? "page" : undefined}
+                  onClick={closeMenus}
+                >
+                  {link.label}
+                </Link>
+              );
+            });
 
             return (
-              <div
-                className={`nav-group${isGroupOpen ? " is-open" : ""}${isGroupActive ? " is-current" : ""}`}
-                key={item.label}
-                onBlur={(event) => handleGroupBlur(item.label, event)}
-                onFocus={() => handleGroupFocus(item.label)}
-                onMouseEnter={() => handleGroupMouseEnter(item.label)}
-                onMouseLeave={() => handleGroupMouseLeave(item.label)}
-              >
-                <button
-                  type="button"
-                  className={`nav-group-trigger${isGroupActive ? " is-active" : ""}`}
-                  aria-expanded={isGroupOpen}
-                  onClick={() => handleGroupTriggerClick(item.label)}
+              [
+                <div
+                  className={`nav-group nav-group-desktop${isGroupOpen ? " is-open" : ""}${isGroupActive ? " is-current" : ""}`}
+                  key={`${item.label}-desktop`}
+                  onBlur={(event) => handleGroupBlur(item.label, event)}
+                  onFocus={() => handleGroupFocus(item.label)}
+                  onMouseEnter={() => handleGroupMouseEnter(item.label)}
+                  onMouseLeave={() => handleGroupMouseLeave(item.label)}
                 >
-                  {item.label}
-                </button>
-                <div className="nav-group-menu">
-                  {item.items.map((link) => {
-                    const isGroupLinkActive = isHrefActive(link.href);
-
-                    return (
-                      <Link
-                        key={link.href}
-                        className={`nav-group-link${isGroupLinkActive ? " is-active" : ""}`}
-                        href={link.href}
-                        aria-current={isGroupLinkActive ? "page" : undefined}
-                        onClick={closeMenus}
-                      >
-                        {link.label}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
+                  <button
+                    type="button"
+                    className={`nav-group-trigger${isGroupActive ? " is-active" : ""}`}
+                    aria-expanded={isGroupOpen}
+                    onClick={() => handleGroupTriggerClick(item.label)}
+                  >
+                    {item.label}
+                  </button>
+                  <div className="nav-group-menu">{groupLinks}</div>
+                </div>,
+                <details
+                  className={`nav-group nav-group-mobile${isGroupActive ? " is-current" : ""}`}
+                  key={`${item.label}-mobile`}
+                >
+                  <summary className={`nav-group-trigger${isGroupActive ? " is-active" : ""}`}>
+                    {item.label}
+                  </summary>
+                  <div className="nav-group-menu">{groupLinks}</div>
+                </details>,
+              ]
             );
           })}
           {accountMenu ? (
-            <div
-              className={`nav-group nav-account${isAccountOpen ? " is-open" : ""}${isHrefActive(accountMenu.settingsHref) ? " is-current" : ""}`}
-              onBlur={(event) => handleGroupBlur(accountMenu.label, event)}
-              onFocus={() => handleGroupFocus(accountMenu.label)}
-              onMouseEnter={() => handleGroupMouseEnter(accountMenu.label)}
-              onMouseLeave={() => handleGroupMouseLeave(accountMenu.label)}
-            >
-              <button
-                type="button"
-                className={`button secondary nav-group-trigger nav-account-trigger${isHrefActive(accountMenu.settingsHref) ? " is-active" : ""}`}
-                aria-expanded={isAccountOpen}
-                onClick={() => handleGroupTriggerClick(accountMenu.label)}
+            <>
+              <div
+                className={`nav-group nav-group-desktop nav-account${isAccountOpen ? " is-open" : ""}${isHrefActive(accountMenu.settingsHref) ? " is-current" : ""}`}
+                onBlur={(event) => handleGroupBlur(accountMenu.label, event)}
+                onFocus={() => handleGroupFocus(accountMenu.label)}
+                onMouseEnter={() => handleGroupMouseEnter(accountMenu.label)}
+                onMouseLeave={() => handleGroupMouseLeave(accountMenu.label)}
               >
-                {accountMenu.label}
-              </button>
-              <div className="nav-group-menu">
-                <Link
-                  className={`nav-group-link${isHrefActive(accountMenu.settingsHref) ? " is-active" : ""}`}
-                  href={accountMenu.settingsHref}
-                  aria-current={isHrefActive(accountMenu.settingsHref) ? "page" : undefined}
-                  onClick={closeMenus}
+                <button
+                  type="button"
+                  className={`button secondary nav-group-trigger nav-account-trigger${isHrefActive(accountMenu.settingsHref) ? " is-active" : ""}`}
+                  aria-expanded={isAccountOpen}
+                  onClick={() => handleGroupTriggerClick(accountMenu.label)}
                 >
-                  Account Settings
-                </Link>
-                <Link className="nav-group-link" href={accountMenu.signOutHref} onClick={closeMenus}>
-                  Sign Out
-                </Link>
+                  {accountMenu.label}
+                </button>
+                <div className="nav-group-menu">
+                  <Link
+                    className={`nav-group-link${isHrefActive(accountMenu.settingsHref) ? " is-active" : ""}`}
+                    href={accountMenu.settingsHref}
+                    aria-current={isHrefActive(accountMenu.settingsHref) ? "page" : undefined}
+                    onClick={closeMenus}
+                  >
+                    Account Settings
+                  </Link>
+                  <Link className="nav-group-link" href={accountMenu.signOutHref} onClick={closeMenus}>
+                    Sign Out
+                  </Link>
+                </div>
               </div>
-            </div>
+              <details
+                className={`nav-group nav-group-mobile nav-account${isHrefActive(accountMenu.settingsHref) ? " is-current" : ""}`}
+              >
+                <summary
+                  className={`button secondary nav-group-trigger nav-account-trigger${isHrefActive(accountMenu.settingsHref) ? " is-active" : ""}`}
+                >
+                  {accountMenu.label}
+                </summary>
+                <div className="nav-group-menu">
+                  <Link
+                    className={`nav-group-link${isHrefActive(accountMenu.settingsHref) ? " is-active" : ""}`}
+                    href={accountMenu.settingsHref}
+                    aria-current={isHrefActive(accountMenu.settingsHref) ? "page" : undefined}
+                    onClick={closeMenus}
+                  >
+                    Account Settings
+                  </Link>
+                  <Link className="nav-group-link" href={accountMenu.signOutHref} onClick={closeMenus}>
+                    Sign Out
+                  </Link>
+                </div>
+              </details>
+            </>
           ) : cta ? (
             <Link className="button secondary nav-cta" href={cta.href} onClick={closeMenus}>
               {cta.label}
