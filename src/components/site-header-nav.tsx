@@ -36,7 +36,6 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
   const navRef = useRef<HTMLElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
   const [openGroupLabel, setOpenGroupLabel] = useState<string | null>(null);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isHoverCapablePointer, setIsHoverCapablePointer] = useState(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
       return false;
@@ -55,6 +54,13 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
+  function closeMobileShell() {
+    const mobileShell = navRef.current?.querySelector(".nav-mobile-shell");
+    if (mobileShell instanceof HTMLDetailsElement) {
+      mobileShell.open = false;
+    }
+  }
+
   useEffect(() => {
     function handlePointerDown(event: PointerEvent) {
       if (!navRef.current) {
@@ -63,14 +69,14 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
 
       if (event.target instanceof Node && !navRef.current.contains(event.target)) {
         setOpenGroupLabel(null);
-        setIsMobileMenuOpen(false);
+        closeMobileShell();
       }
     }
 
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setOpenGroupLabel(null);
-        setIsMobileMenuOpen(false);
+        closeMobileShell();
       }
     }
 
@@ -127,17 +133,7 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
   function closeMenus() {
     clearScheduledClose();
     setOpenGroupLabel(null);
-    setIsMobileMenuOpen(false);
-  }
-
-  function toggleMobileMenu() {
-    setIsMobileMenuOpen((current) => {
-      if (current) {
-        setOpenGroupLabel(null);
-      }
-
-      return !current;
-    });
+    closeMobileShell();
   }
 
   function handleGroupMouseEnter(label: string) {
@@ -188,60 +184,54 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
 
   return (
     <nav className="nav-links" aria-label="Primary" ref={navRef}>
-      <button
-        type="button"
-        className="nav-mobile-toggle"
-        aria-expanded={isMobileMenuOpen}
-        aria-label="Toggle navigation menu"
-        onClick={toggleMobileMenu}
-      >
-        <span className="sr-only">Menu</span>
-        <span className={`hamburger${isMobileMenuOpen ? " is-open" : ""}`} aria-hidden="true">
-          <span className="hamburger-line" />
-          <span className="hamburger-line" />
-          <span className="hamburger-line" />
-        </span>
-      </button>
+      <details className="nav-mobile-shell">
+        <summary className="nav-mobile-toggle" aria-label="Toggle navigation menu">
+          <span className="sr-only">Menu</span>
+          <span className="hamburger" aria-hidden="true">
+            <span className="hamburger-line" />
+            <span className="hamburger-line" />
+            <span className="hamburger-line" />
+          </span>
+        </summary>
 
-      <div className={`nav-items${isMobileMenuOpen ? " is-open" : ""}`}>
-        {navItems.map((item) => {
-          if (item.type === "link") {
-            const isActive = isHrefActive(item.href);
+        <div className="nav-items">
+          {navItems.map((item) => {
+            if (item.type === "link") {
+              const isActive = isHrefActive(item.href);
+
+              return (
+                <Link
+                  key={item.href}
+                  className={`nav-link${isActive ? " is-active" : ""}`}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={closeMenus}
+                >
+                  {item.label}
+                </Link>
+              );
+            }
+
+            const isGroupActive = item.items.some((groupLink) => isHrefActive(groupLink.href));
+            const isGroupOpen = openGroupLabel === item.label;
 
             return (
-              <Link
-                key={item.href}
-                className={`nav-link${isActive ? " is-active" : ""}`}
-                href={item.href}
-                aria-current={isActive ? "page" : undefined}
-                onClick={closeMenus}
+              <div
+                className={`nav-group${isGroupOpen ? " is-open" : ""}${isGroupActive ? " is-current" : ""}`}
+                key={item.label}
+                onBlur={(event) => handleGroupBlur(item.label, event)}
+                onFocus={() => handleGroupFocus(item.label)}
+                onMouseEnter={() => handleGroupMouseEnter(item.label)}
+                onMouseLeave={() => handleGroupMouseLeave(item.label)}
               >
-                {item.label}
-              </Link>
-            );
-          }
-
-          const isGroupActive = item.items.some((groupLink) => isHrefActive(groupLink.href));
-          const isGroupOpen = openGroupLabel === item.label;
-
-          return (
-            <div
-              className={`nav-group${isGroupOpen ? " is-open" : ""}${isGroupActive ? " is-current" : ""}`}
-              key={item.label}
-              onBlur={(event) => handleGroupBlur(item.label, event)}
-              onFocus={() => handleGroupFocus(item.label)}
-              onMouseEnter={() => handleGroupMouseEnter(item.label)}
-              onMouseLeave={() => handleGroupMouseLeave(item.label)}
-            >
-              <button
-                type="button"
-                className={`nav-group-trigger${isGroupActive ? " is-active" : ""}`}
-                aria-expanded={isGroupOpen}
-                onClick={() => handleGroupTriggerClick(item.label)}
-              >
-                {item.label}
-              </button>
-              {isGroupOpen ? (
+                <button
+                  type="button"
+                  className={`nav-group-trigger${isGroupActive ? " is-active" : ""}`}
+                  aria-expanded={isGroupOpen}
+                  onClick={() => handleGroupTriggerClick(item.label)}
+                >
+                  {item.label}
+                </button>
                 <div className="nav-group-menu">
                   {item.items.map((link) => {
                     const isGroupLinkActive = isHrefActive(link.href);
@@ -259,27 +249,25 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
                     );
                   })}
                 </div>
-              ) : null}
-            </div>
-          );
-        })}
-        {accountMenu ? (
-          <div
-            className={`nav-group nav-account${isAccountOpen ? " is-open" : ""}${isHrefActive(accountMenu.settingsHref) ? " is-current" : ""}`}
-            onBlur={(event) => handleGroupBlur(accountMenu.label, event)}
-            onFocus={() => handleGroupFocus(accountMenu.label)}
-            onMouseEnter={() => handleGroupMouseEnter(accountMenu.label)}
-            onMouseLeave={() => handleGroupMouseLeave(accountMenu.label)}
-          >
-            <button
-              type="button"
-              className={`button secondary nav-group-trigger nav-account-trigger${isHrefActive(accountMenu.settingsHref) ? " is-active" : ""}`}
-              aria-expanded={isAccountOpen}
-              onClick={() => handleGroupTriggerClick(accountMenu.label)}
+              </div>
+            );
+          })}
+          {accountMenu ? (
+            <div
+              className={`nav-group nav-account${isAccountOpen ? " is-open" : ""}${isHrefActive(accountMenu.settingsHref) ? " is-current" : ""}`}
+              onBlur={(event) => handleGroupBlur(accountMenu.label, event)}
+              onFocus={() => handleGroupFocus(accountMenu.label)}
+              onMouseEnter={() => handleGroupMouseEnter(accountMenu.label)}
+              onMouseLeave={() => handleGroupMouseLeave(accountMenu.label)}
             >
-              {accountMenu.label}
-            </button>
-            {isAccountOpen ? (
+              <button
+                type="button"
+                className={`button secondary nav-group-trigger nav-account-trigger${isHrefActive(accountMenu.settingsHref) ? " is-active" : ""}`}
+                aria-expanded={isAccountOpen}
+                onClick={() => handleGroupTriggerClick(accountMenu.label)}
+              >
+                {accountMenu.label}
+              </button>
               <div className="nav-group-menu">
                 <Link
                   className={`nav-group-link${isHrefActive(accountMenu.settingsHref) ? " is-active" : ""}`}
@@ -293,14 +281,14 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
                   Sign Out
                 </Link>
               </div>
-            ) : null}
-          </div>
-        ) : cta ? (
-          <Link className="button secondary nav-cta" href={cta.href} onClick={closeMenus}>
-            {cta.label}
-          </Link>
-        ) : null}
-      </div>
+            </div>
+          ) : cta ? (
+            <Link className="button secondary nav-cta" href={cta.href} onClick={closeMenus}>
+              {cta.label}
+            </Link>
+          ) : null}
+        </div>
+      </details>
     </nav>
   );
 }
