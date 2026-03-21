@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type TouchEvent } from "react";
 
 type PraiseReactionToggleProps = {
   postId: number;
@@ -18,6 +18,7 @@ export function PraiseReactionToggle({
   initialHasReacted,
   initialReactionCount,
 }: PraiseReactionToggleProps) {
+  const touchHandledRef = useRef(false);
   const [hasReacted, setHasReacted] = useState(initialHasReacted);
   const [reactionCount, setReactionCount] = useState(initialReactionCount);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -73,13 +74,29 @@ export function PraiseReactionToggle({
     }
   }
 
+  function handleTouchEnd(event: TouchEvent<HTMLButtonElement>) {
+    event.preventDefault();
+    touchHandledRef.current = true;
+    void handleToggle();
+  }
+
+  function handleClick() {
+    if (touchHandledRef.current) {
+      touchHandledRef.current = false;
+      return;
+    }
+
+    void handleToggle();
+  }
+
   return (
     <div className="post-reaction-toggle">
       <button
         aria-label={hasReacted ? "Unmark praise participation" : "Mark in praise"}
         className={`reaction-toggle-button ${hasReacted ? "is-active" : "is-idle"}`}
         disabled={isSubmitting}
-        onClick={handleToggle}
+        onClick={handleClick}
+        onTouchEnd={handleTouchEnd}
         title={tooltipText}
         type="button"
       >

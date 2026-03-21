@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { FocusEvent } from "react";
+import type { FocusEvent, TouchEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 
 type LinkNavItem = {
@@ -35,6 +35,7 @@ type SiteHeaderNavProps = {
 export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps) {
   const navRef = useRef<HTMLElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const mobileToggleTouchRef = useRef(false);
   const [openGroupLabel, setOpenGroupLabel] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isHoverCapablePointer, setIsHoverCapablePointer] = useState(() => {
@@ -139,6 +140,21 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
     });
   }
 
+  function handleMobileToggleTouch(event: TouchEvent<HTMLButtonElement>) {
+    event.preventDefault();
+    mobileToggleTouchRef.current = true;
+    toggleMobileMenu();
+  }
+
+  function handleMobileToggleClick() {
+    if (mobileToggleTouchRef.current) {
+      mobileToggleTouchRef.current = false;
+      return;
+    }
+
+    toggleMobileMenu();
+  }
+
   function handleGroupMouseEnter(label: string) {
     if (!isHoverCapablePointer) {
       return;
@@ -192,7 +208,8 @@ export function SiteHeaderNav({ navItems, cta, accountMenu }: SiteHeaderNavProps
         className="nav-mobile-toggle"
         aria-expanded={isMobileMenuOpen}
         aria-label="Toggle navigation menu"
-        onClick={toggleMobileMenu}
+        onClick={handleMobileToggleClick}
+        onTouchEnd={handleMobileToggleTouch}
       >
         <span className="sr-only">Menu</span>
         <span className={`hamburger${isMobileMenuOpen ? " is-open" : ""}`} aria-hidden="true">
